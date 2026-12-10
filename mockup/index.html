@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Getting Paid · Demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --fg: #09090b; --muted: #71717a; --faint: #a1a1aa;
+    --border: #e4e4e7; --subtle: #f4f4f5; --hover: #fafafa;
+    --red: #dc2626; --red-bg: #fef2f2; --red-line: #fecaca;
+    --blue: #2563eb; --blue-bg: #eff6ff; --blue-line: #bfdbfe;
+    --green: #16a34a; --green-bg: #f0fdf4; --green-line: #bbf7d0;
+    --amber: #92400e; --amber-bg: #fffbeb; --amber-mid: #fef3c7; --amber-line: #fcd34d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    color: var(--fg); background: #fff; -webkit-font-smoothing: antialiased;
+    display: grid; grid-template-columns: 330px 1fr 420px; height: 100vh;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; }
+  .muted { color: var(--muted); }
+  .faint { color: var(--faint); }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .btn {
+    height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--border);
+    background: #fff; cursor: pointer; font-weight: 500; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn:hover { background: var(--subtle); }
+  .btn.primary { background: var(--fg); color: #fff; border-color: var(--fg); }
+  .btn.primary:hover { background: #27272a; }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn.ghost:hover { color: var(--fg); }
+  .btn.sm { height: 28px; padding: 0 10px; font-size: 12px; }
+  .btn.block { width: 100%; }
+  .link { background: none; border: 0; padding: 0; cursor: pointer; color: inherit; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--faint); }
+
+  .badge { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; border: 1px solid var(--border); color: var(--muted); background: #fff; }
+  .badge.red { color: var(--red); background: var(--red-bg); border-color: var(--red-line); }
+  .badge.blue { color: var(--blue); background: var(--blue-bg); border-color: var(--blue-line); }
+  .badge.green { color: var(--green); background: var(--green-bg); border-color: var(--green-line); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--faint); }
+  .dot.red { background: var(--red); } .dot.blue { background: var(--blue); } .dot.green { background: var(--green); }
+  .t-red { color: var(--red); } .t-blue { color: var(--blue); } .t-green { color: var(--green); }
+
+  .tabs { display: flex; gap: 20px; }
+  .tab { background: none; border: 0; padding: 0 0 10px; cursor: pointer; color: var(--muted); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; position: relative; }
+  .tab.active { color: var(--fg); border-color: var(--fg); }
+  .tab.ping::after { content: ""; position: absolute; top: 2px; right: -8px; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 4px; }
+  .field .hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .input { width: 100%; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px; background: #fff; outline: none; }
+  textarea.input { height: 96px; padding: 8px 10px; resize: vertical; line-height: 1.45; }
+  .input:focus { border-color: var(--faint); box-shadow: 0 0 0 3px var(--subtle); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .item { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--subtle); }
+  .item:first-child { border-top: 0; padding-top: 0; }
+  .item .grow { flex: 1; min-width: 0; }
+  .none { color: var(--faint); font-size: 12px; }
+
+  /* ---------- Demo zone ---------- */
+  .demo { background: var(--amber-bg); border-right: 2px dashed var(--amber-line); overflow-y: auto; }
+  .zone-strip { height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 20px; position: sticky; top: 0; z-index: 2; }
+  .demo .zone-strip { background: var(--amber-mid); color: var(--amber); border-bottom: 1px solid var(--amber-line); }
+  .zone-tag { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .zone-note { font-size: 12px; opacity: .85; }
+  .demo .card { background: #fff; border: 1px solid #fde68a; border-radius: 10px; margin: 14px 16px; }
+  .demo .card-body { padding: 14px 16px; }
+  .demo .card-body + .card-body { border-top: 1px solid #fef3c7; }
+  .demo h3 { font-size: 13px; font-weight: 600; }
+  .demo .sub { color: var(--muted); font-size: 12px; margin: 1px 0 12px; }
+  .clock { display: flex; align-items: center; gap: 8px; }
+  .clock .date { font-weight: 600; font-size: 15px; flex: 1; font-variant-numeric: tabular-nums; }
+  .demo .tabs { padding: 4px 20px 0; border-bottom: 1px solid #fde68a; margin-top: 4px; }
+  .role { color: var(--amber); font-size: 12px; padding: 12px 20px 0; }
+  .seg { display: flex; background: var(--subtle); border-radius: 8px; padding: 3px; margin-bottom: 12px; }
+  .seg button { flex: 1; height: 28px; border: 0; background: transparent; border-radius: 6px; cursor: pointer; color: var(--muted); font-weight: 500; }
+  .seg button.active { background: #fff; color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+  /* ---------- The app ---------- */
+  .app { overflow-y: auto; min-width: 0; background: #f8fafc; }
+  .app .zone-strip { background: #fff; border-bottom: 1px solid var(--border); }
+  .brand { font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
+  .app .zone-tag { color: var(--muted); }
+  .today { margin-left: auto; color: var(--muted); }
+  .today b { color: var(--fg); font-weight: 600; }
+  .app-head { position: sticky; top: 44px; z-index: 1; background: #fff; padding: 16px 24px 0; border-bottom: 1px solid var(--border); }
+  .app-head h2 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .app-head p { color: var(--muted); margin: 1px 0 12px; }
+
+  /* ---------- Other apps (mocked) ---------- */
+  .others { background: #f5f3ff; border-left: 2px dashed #c4b5fd; display: grid; grid-template-rows: 44px 3fr 2fr; gap: 12px; padding-bottom: 12px; min-height: 0; height: 100vh; }
+  .others .zone-strip { background: #ede9fe; color: #5b21b6; border-bottom: 1px solid #ddd6fe; position: static; }
+  .window { margin: 0 12px; background: #fff; border: 1px solid #ddd6fe; border-radius: 10px; display: grid; grid-template-rows: auto 1fr; min-height: 0; overflow: hidden; box-shadow: 0 1px 3px rgba(91,33,182,.06); }
+  .window-bar { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid #ede9fe; background: #faf8ff; }
+  .window-bar .app-name { font-weight: 600; }
+  .window-bar .where { color: var(--muted); }
+  .window-bar .count { margin-left: auto; }
+  .window-body { overflow-y: auto; min-height: 0; }
+
+  .cust { margin: 16px 24px; padding: 16px 18px 10px; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+  .cust-head { display: flex; align-items: baseline; gap: 8px; }
+  .cust-name { font-size: 14px; font-weight: 600; }
+  .pos { margin: 3px 0 12px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .inv {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 0 10px; align-items: center;
+    padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; cursor: pointer; background: #f8fafc;
+  }
+  .inv:hover { border-color: var(--faint); background: #fff; }
+  .inv .title { font-weight: 500; }
+  .inv .status { grid-column: 2 / -1; font-size: 12.5px; }
+  .inv.paid { opacity: .6; }
+  .empty { padding: 48px 32px; text-align: center; color: var(--muted); }
+  .empty b { color: var(--fg); font-weight: 600; display: block; margin-bottom: 4px; }
+
+  .mail { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--subtle); cursor: pointer; }
+  .mail:hover { background: var(--hover); }
+  .mail .from { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mail .when { font-size: 12px; color: var(--faint); }
+  .mail .subj { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .custs { margin: 16px 24px; padding: 16px 18px; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+  .custs .note { color: var(--muted); margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11px; font-weight: 500; color: var(--muted); padding: 6px 8px 6px 0; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--subtle); vertical-align: middle; }
+  td .input { height: 28px; font-size: 12px; }
+
+  /* Slack */
+  .window .empty { padding: 28px 20px; }
+  .day-sep { display: flex; align-items: center; gap: 10px; padding: 12px 20px 0; font-size: 11px; color: var(--faint); font-weight: 500; }
+  .day-sep::before, .day-sep::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  .msg { display: grid; grid-template-columns: 32px 1fr; gap: 10px; padding: 12px 20px; border-left: 3px solid transparent; }
+  .msg.red { border-left-color: var(--red); }
+  .msg.blue { border-left-color: var(--blue); }
+  .avatar { width: 32px; height: 32px; border-radius: 7px; background: var(--fg); color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 600; }
+  .msg .who { font-weight: 600; display: flex; gap: 8px; align-items: center; }
+  .msg .text { margin: 3px 0 8px; }
+  .quote { border-left: 3px solid var(--border); padding: 4px 12px; margin: 4px 0 10px; color: #3f3f46; white-space: pre-wrap; font-size: 12.5px; background: #fff; }
+  .quote .to { color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+  .actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .msg.closed .avatar { background: var(--faint); }
+  .msg.closed .text, .msg.closed .who { color: var(--muted); }
+  .resolved { font-size: 12px; color: var(--muted); }
+  .resolved.t-green { color: var(--green); }
+
+  @keyframes flash { from { background: #fef9c3; } to { background: transparent; } }
+  .new { animation: flash 2.4s ease-out; }
+
+  /* Sheet */
+  .scrim { position: fixed; inset: 0; background: rgba(9,9,11,.2); opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 10; }
+  .sheet { position: fixed; top: 0; right: 0; bottom: 0; width: 500px; background: #fff; border-left: 1px solid var(--border); box-shadow: -8px 0 30px rgba(0,0,0,.08); transform: translateX(100%); transition: transform .2s ease; z-index: 11; overflow-y: auto; }
+  .open .scrim { opacity: 1; pointer-events: auto; }
+  .open .sheet { transform: none; }
+  .sheet-head { padding: 22px 28px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 12px; }
+  .sheet-head h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .sheet-head .x { margin-left: auto; }
+  .sheet-body { padding: 4px 28px 32px; }
+  .sheet h4 { font-size: 12px; font-weight: 600; color: var(--muted); margin: 22px 0 10px; }
+  .kv { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { font-variant-numeric: tabular-nums; }
+  .log { display: grid; grid-template-columns: 52px 1fr; gap: 8px 12px; }
+  .log .d { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .raw { background: var(--hover); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; white-space: pre-wrap; line-height: 1.55; }
+
+  /* Toast belongs to the demo, so it's amber */
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 16px); opacity: 0; background: var(--amber-mid); color: var(--amber); border: 1px solid var(--amber-line); padding: 10px 16px; border-radius: 10px; font-size: 12.5px; transition: all .2s; pointer-events: none; z-index: 20; max-width: 560px; line-height: 1.6; box-shadow: 0 6px 20px rgba(146,64,14,.12); }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast .k { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; display: block; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ================= DEMO ZONE ================= -->
+<section class="demo">
+  <div class="zone-strip"><span class="zone-tag">Demo controls</span><span class="zone-note">Not part of the product</span></div>
+
+  <div class="card"><div class="card-body">
+    <div class="sub" style="margin-bottom:6px">Demo date</div>
+    <div class="clock">
+      <span class="date" id="date"></span>
+      <button class="btn sm" onclick="act(() => advance(1))">+1 day</button>
+      <button class="btn sm" onclick="act(() => advance(7))">+1 week</button>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:10px">
+      <button class="link muted" style="font-size:12px" onclick="loadExample()">Load example</button>
+      <button class="link muted" style="font-size:12px" onclick="reset()">Reset</button>
+    </div>
+  </div></div>
+
+  <div class="tabs">
+    <button class="tab active" data-pane="as-finance">Finance</button>
+    <button class="tab" data-pane="as-customer">Customer</button>
+    <button class="tab" data-pane="as-email">Any email</button>
+  </div>
+
+  <div class="pane active" id="as-finance">
+    <div class="role">Act as CoLoop's finance team.</div>
+    <div class="card">
+      <div class="card-body">
+        <h3>Create an invoice in Stripe</h3>
+        <div class="sub">Include the customer's PO number.</div>
+        <div class="field"><label>Customer</label><select class="input" id="fCust"></select></div>
+        <div class="row2">
+          <div class="field"><label>Amount (£)</label><input class="input num" id="fAmt" value="20000"></div>
+          <div class="field"><label>Due in</label>
+            <select class="input" id="fDue"><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option></select>
+          </div>
+        </div>
+        <div class="field"><label>PO number</label><input class="input mono" id="fPo" placeholder="None">
+          <div class="hint" id="fPoHint"></div>
+        </div>
+        <button class="btn primary block" onclick="act(createInvoice)">Create invoice</button>
+      </div>
+      <div class="card-body">
+        <h3>Enter invoices in customer portals</h3>
+        <div class="sub">Slack tells you when one is ready.</div>
+        <div id="toEnter"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pane" id="as-customer">
+    <div class="role">Act as the customer and their portal.</div>
+    <div class="card">
+      <div class="card-body">
+        <div class="seg" id="custSeg" style="margin-bottom:0"></div>
+      </div>
+      <div class="card-body">
+        <h3>Issue a PO</h3>
+        <div class="sub">Approves a budget for CoLoop to bill against.</div>
+        <div class="row2">
+          <div class="field"><label>Amount (£)</label><input class="input num" id="cAmt" value="50000"></div>
+          <div class="field"><label>Ends in</label>
+            <select class="input" id="cEnd"><option value="14">2 weeks</option><option value="30">1 month</option><option value="60" selected>2 months</option><option value="90">3 months</option></select>
+          </div>
+        </div>
+        <button class="btn primary block" onclick="act(issuePO)">Issue PO</button>
+      </div>
+      <div class="card-body">
+        <h3>Invoices in the portal</h3>
+        <div class="sub">Reject one, or pay it.</div>
+        <div id="inPortal"></div>
+      </div>
+      <div class="card-body">
+        <h3>Portal sends email from</h3>
+        <div class="sub">Change it to see what happens when a portal moves address.</div>
+        <input class="input mono" id="portalFrom">
+      </div>
+    </div>
+  </div>
+
+  <div class="pane" id="as-email">
+    <div class="role">Send any email to the finance inbox.</div>
+    <div class="card"><div class="card-body">
+      <div class="field"><label>Start from</label><select class="input" id="preset"></select></div>
+      <div class="field"><label>From</label><input class="input mono" id="eFrom"></div>
+      <div class="field"><label>Subject</label><input class="input" id="eSubj"></div>
+      <div class="field"><label>Body</label><textarea class="input" id="eBody"></textarea></div>
+      <button class="btn primary block" onclick="act(sendEmail)">Send email</button>
+    </div></div>
+  </div>
+</section>
+
+<!-- ================= THE APP ================= -->
+<section class="app">
+  <div class="zone-strip">
+    <span class="brand">Getting Paid</span>
+    <span class="zone-tag">· The app</span>
+    <span class="today">Today <b id="today"></b></span>
+  </div>
+  <div class="app-head">
+    <h2>Tracker</h2>
+    <p>Every portal invoice, from PO to payment.</p>
+    <div class="tabs">
+      <button class="tab active" data-pane="p-invoices">Invoices</button>
+      <button class="tab" data-pane="p-customers">Customers</button>
+    </div>
+  </div>
+  <div class="pane active" id="p-invoices"></div>
+  <div class="pane" id="p-customers"></div>
+</section>
+
+<!-- ================= OTHER APPS (MOCKED) ================= -->
+<section class="others">
+  <div class="zone-strip"><span class="zone-tag">Other apps</span><span class="zone-note">Mocked so you can watch them</span></div>
+  <div class="window">
+    <div class="window-bar"><span class="app-name">Slack</span><span class="where"># finance-ops</span></div>
+    <div class="window-body" id="slack"></div>
+  </div>
+  <div class="window">
+    <div class="window-bar"><span class="app-name">Email</span><span class="where">finance@coloop.example</span></div>
+    <div class="window-body" id="inbox"></div>
+  </div>
+</section>
+
+<div id="overlay"><div class="scrim" onclick="closeSheet()"></div><aside class="sheet" id="sheet"></aside></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- Settings ----------
+const CHASE_DAYS = [1, 7, 14];   // days after due
+const RENEW_DAYS = [60, 30, 7];  // days before PO end
+const CONFIRM_DAYS = 3;          // days to wait for portal confirmation
+
+// Product: customer records, including the portal addresses the system trusts.
+const CUSTOMERS = () => ({
+  acme:   { name: 'Acme Corp', portal: 'Coupa',     sender: 'no-reply@acme.coupahost.com', billing: 'ap@acme.example',         owner: 'Sam Lee' },
+  globex: { name: 'Globex',    portal: 'SAP Ariba', sender: 'ordersender@ansmtp.ariba.com', billing: 'payables@globex.example', owner: 'Priya Shah' },
+});
+
+// ---------- Dates (day 0 = Mon 4 Jan 2027) ----------
+const START = new Date(2027, 0, 4), DAY = 864e5;
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const toDate = n => new Date(+START + n * DAY);
+const fmt = n => { const d = toDate(n); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+const fmtFull = n => `${fmt(n)} ${toDate(n).getFullYear()}`;
+const fmtDay = n => toDate(n).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+const gbp = n => '£' + n.toLocaleString('en-GB');
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const $ = id => document.getElementById(id);
+
+// ---------- State ----------
+let S, C, portalFrom, effects, seen = new Set(), custSel = 'acme';
+function fresh() {
+  C = CUSTOMERS();
+  portalFrom = Object.fromEntries(Object.entries(C).map(([k, c]) => [k, c.sender]));  // demo: where portals really send from
+  return { today: 0, pos: [], invs: [], emails: [], slack: [], nextInv: 1, nextPo: 4471, nextId: 1 };
+}
+function reset() { S = fresh(); seen = new Set(); render(); toast('Reset: two customers, nothing else.'); }
+const uid = () => S.nextId++;
+const fx = s => effects.push(s);
+function act(fn) { effects = []; fn(); render(); if (effects.length) toast(effects.join('<br>')); }
+
+// ---------- Engine ----------
+const remaining = po => po.amount - S.invs.filter(i => i.po === po.num).reduce((s, i) => s + i.amount, 0);
+const findInv = num => S.invs.find(i => i.num === num);
+const openFor = inv => S.slack.filter(m => m.inv === inv.num && m.state === 'open');
+function post(m) { Object.assign(m, { id: uid(), day: S.today, state: 'open' }); S.slack.push(m); return m; }
+const draft = m => post({ kind: 'draft', ...m });
+function close(m, note) { m.state = 'closed'; m.note = note; }
+
+function createInvoice() {
+  const cust = $('fCust').value, amount = +$('fAmt').value.replace(/[^\d]/g, ''), poNum = $('fPo').value.trim().toUpperCase();
+  if (!amount) return toast('Enter an amount.');
+  const c = C[cust], num = 'INV-' + String(S.nextInv++).padStart(4, '0');
+  const inv = { id: uid(), num, cust, amount, issued: S.today, due: S.today + +$('fDue').value, po: null, portal: 'none', log: [] };
+  S.invs.push(inv);
+  inv.log.push([S.today, `Created in Stripe${poNum ? ' with ' + poNum : ' with no PO number'}`]);
+  fx(`Stripe created ${num}.`);
+
+  const po = S.pos.find(p => p.num === poNum && p.cust === cust);
+  let problem = null;
+  if (!poNum) problem = 'it has no PO number';
+  else if (!po) problem = `${poNum} isn't a ${c.name} PO`;
+  else if (po.end < S.today) problem = `${poNum} ended on ${fmt(po.end)}`;
+  else if (remaining(po) < amount) problem = `${poNum} only has ${gbp(remaining(po))} left`;
+  if (problem) {
+    post({ kind: 'problem', inv: num, text: `<b>${num}</b> (${gbp(amount)}, ${c.name}) can't be billed: ${problem}. Ask ${c.name} for a PO.` });
+    inv.log.push([S.today, `No valid PO: ${problem}`]);
+    fx('No valid PO → problem posted to Slack.');
+    return;
+  }
+  inv.po = po.num; inv.portal = 'awaiting'; inv.prompted = S.today;
+  inv.log.push([S.today, `Matched to ${po.num}; finance asked to enter it in ${c.portal}`]);
+  post({ kind: 'todo', inv: num, text: `Enter <b>${num}</b> (${gbp(amount)}) in ${c.portal} against <b>${po.num}</b>.`, hint: `Closes when ${c.portal} confirms.` });
+  fx(`Matched to ${po.num} → Slack asks finance to enter it in ${c.portal}.`);
+
+  if (remaining(po) < amount && !po.toppedUp) {
+    po.toppedUp = true;
+    draft({ po: po.num, inv: num, label: 'PO top-up', text: `<b>${po.num}</b> has ${gbp(remaining(po))} left, less than the last invoice.`,
+      to: c.billing, subject: `${po.num}: please top up`,
+      body: `Hi ${c.name} team,\n\n${po.num} has ${gbp(remaining(po))} left, which won't cover our next invoice of about ${gbp(amount)}. Could you raise it or issue a new PO?\n\nThanks,\nCoLoop Finance` });
+    fx(`${po.num} running low → top-up request drafted.`);
+  }
+}
+
+const portalEmail = (cust, subject, body) => receive(portalFrom[cust], subject, body);
+
+function issuePO() {
+  const cust = custSel, amount = +$('cAmt').value.replace(/[^\d]/g, '');
+  if (!amount) return toast('Enter an amount.');
+  const num = 'PO-' + S.nextPo++, end = S.today + +$('cEnd').value;
+  fx(`${C[cust].portal} emailed the PO.`);
+  portalEmail(cust, `Purchase Order ${num} issued`,
+    `${C[cust].name} has issued Purchase Order ${num} to CoLoop Ltd.\n\nTotal: GBP ${amount.toLocaleString('en-GB')}\nValid until: ${fmtFull(end)}`);
+}
+
+function enterInPortal(num) {
+  const inv = findInv(num);
+  fx(`You entered ${num} in ${C[inv.cust].portal}; it emailed a confirmation.`);
+  portalEmail(inv.cust, `Invoice ${num} submitted successfully`,
+    `Invoice ${num} (GBP ${inv.amount.toLocaleString('en-GB')}) has been submitted against ${inv.po} and is pending approval.`);
+}
+
+function rejectInPortal(num) {
+  const inv = findInv(num), reason = ($('reason').value || 'Tax code missing').trim();
+  fx(`${C[inv.cust].portal} emailed a rejection.`);
+  portalEmail(inv.cust, `Invoice ${num} rejected`, `Your invoice ${num} against ${inv.po} has been rejected.\n\nReason: ${reason}\n\nPlease correct and resubmit.`);
+}
+
+function pay(num) {
+  const inv = findInv(num);
+  inv.paid = S.today;
+  inv.log.push([S.today, 'Paid; Stripe recorded the payment']);
+  openFor(inv).forEach(m => close(m, 'Closed: invoice paid'));
+  fx(`Stripe recorded payment for ${num}. Its open Slack items closed.`);
+}
+
+function sendEmail() { receive($('eFrom').value.trim(), $('eSubj').value, $('eBody').value); }
+
+// Stands in for the OpenAI parser: turns an email into fields and a confidence.
+function parse(text) {
+  const po = text.match(/PO-\d+/i)?.[0].toUpperCase() ?? null;
+  const inv = text.match(/INV-\d+/i)?.[0].toUpperCase() ?? null;
+  const amt = text.match(/(?:£|GBP)\s?([\d,]+)/i);
+  const dm = text.match(/(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*\s+(\d{4})/i);
+  const end = dm ? Math.round((new Date(+dm[3], MONTHS.findIndex(m => m.toLowerCase() === dm[2].toLowerCase()), +dm[1]) - START) / DAY) : null;
+  const reason = text.match(/reason:\s*(.+)/i)?.[1].trim() ?? null;
+  if (inv && /reject/i.test(text)) return { kind: 'invoice_rejected', invoice_number: inv, po_number: po, rejection_reason: reason, confidence: 0.95 };
+  if (inv && /submitted|entered|received/i.test(text)) return { kind: 'invoice_entered', invoice_number: inv, po_number: po, confidence: 0.96 };
+  if (po && amt && end != null) return { kind: 'po_created', po_number: po, amount: +amt[1].replace(/,/g, ''), end_date: fmtFull(end), confidence: 0.97, _end: end };
+  return { kind: 'unknown', po_number: po, invoice_number: inv, confidence: 0.38 };
+}
+
+function receive(from, subject, body) {
+  const e = { id: uid(), day: S.today, from, subject, body };
+  S.emails.push(e);
+  const cust = Object.keys(C).find(k => C[k].sender === from.toLowerCase());
+  if (!cust) { e.tone = ''; e.verdict = 'Ignored: not a stored portal address.'; e.ignored = true; fx(`Email from ${from || 'unknown sender'} ignored: not a stored portal address.`); return; }
+  const c = C[cust], p = parse(subject + '\n' + body);
+  e.parsed = p;
+  const unclear = why => {
+    e.tone = 'red'; e.verdict = `Couldn't read it (${why}). Posted to Slack.`;
+    post({ kind: 'problem', email: e.id, text: `An email from ${c.portal} couldn't be read (${why}). Read it by hand.` });
+    fx(`${c.portal} email unclear → problem posted to Slack.`);
+  };
+  if (p.confidence < 0.7) return unclear('low confidence');
+  e.tone = 'green';
+
+  if (p.kind === 'po_created') {
+    S.pos.push({ id: uid(), num: p.po_number, cust, amount: p.amount, end: p._end });
+    e.verdict = `Read: ${p.po_number}, ${gbp(p.amount)}, ends ${fmt(p._end)}. PO recorded.`;
+    fx(`Read it → ${p.po_number} recorded.`);
+    return;
+  }
+  const inv = findInv(p.invoice_number);
+  if (!inv || inv.cust !== cust) return unclear(`no ${c.name} invoice ${p.invoice_number}`);
+
+  if (p.kind === 'invoice_entered') {
+    inv.portal = 'entered';
+    inv.log.push([S.today, `${c.portal} confirmed it was entered`]);
+    openFor(inv).filter(m => m.kind !== 'draft').forEach(m => close(m, `Confirmed by ${c.portal} on ${fmt(S.today)}`));
+    e.verdict = `Read: ${inv.num} entered in ${c.portal}.`;
+    fx(`Read it → ${inv.num} marked as entered; Slack to-do closed.`);
+  } else {
+    inv.portal = 'rejected'; inv.reason = p.rejection_reason;
+    inv.log.push([S.today, `Rejected in ${c.portal}: ${p.rejection_reason}`]);
+    openFor(inv).filter(m => m.kind === 'todo').forEach(m => close(m, `Rejected by ${c.portal}`));
+    post({ kind: 'problem', inv: inv.num, text: `${c.portal} rejected <b>${inv.num}</b>: “${p.rejection_reason}”. Fix it and enter it again.` });
+    e.verdict = `Read: ${inv.num} rejected (“${p.rejection_reason}”).`;
+    fx('Read it → rejection posted to Slack.');
+  }
+}
+
+function advance(n) {
+  const before = S.slack.length;
+  for (let k = 0; k < n; k++) { S.today++; daily(); }
+  const added = S.slack.length - before;
+  fx(`Moved to ${fmtDay(S.today)}. ${added ? plural(added, 'new Slack message') + '.' : 'Nothing new.'}`);
+}
+
+function daily() {
+  for (const inv of S.invs.filter(i => i.paid == null)) {
+    const c = C[inv.cust];
+    if (inv.portal === 'awaiting' && S.today - inv.prompted === CONFIRM_DAYS) {
+      post({ kind: 'problem', inv: inv.num, text: `No confirmation from ${c.portal} for <b>${inv.num}</b> after ${CONFIRM_DAYS} days. Check the portal.` });
+      inv.log.push([S.today, `No portal confirmation after ${CONFIRM_DAYS} days`]);
+    }
+    const late = S.today - inv.due, k = CHASE_DAYS.indexOf(late);
+    if (k < 0 || !inv.po) continue;
+    inv.log.push([S.today, `${plural(late, 'day')} overdue; chaser ${k + 1} drafted`]);
+    if (k < CHASE_DAYS.length - 1) {
+      draft({ inv: inv.num, label: `Chaser ${k + 1}`, text: `<b>${inv.num}</b> is ${plural(late, 'day')} overdue.`, to: c.billing,
+        subject: `Invoice ${inv.num} is overdue`,
+        body: `Hi ${c.name} team,\n\nInvoice ${inv.num} for ${gbp(inv.amount)} (${inv.po}) was due on ${fmt(inv.due)}. Could you let us know when it will be paid?\n\nThanks,\nCoLoop Finance` });
+    } else {
+      draft({ inv: inv.num, label: 'Final chaser', text: `<b>${inv.num}</b> is ${plural(late, 'day')} overdue. This one goes to the account owner.`, to: `${c.owner} (account owner)`,
+        subject: `${c.name}: ${inv.num} still unpaid`,
+        body: `Hi ${c.owner.split(' ')[0]},\n\n${inv.num} for ${gbp(inv.amount)} is ${late} days overdue after two chasers. Could you raise it with your contact at ${c.name}?\n\nThanks,\nFinance` });
+    }
+  }
+  for (const po of S.pos) {
+    const left = po.end - S.today, c = C[po.cust];
+    if (!RENEW_DAYS.includes(left)) continue;
+    draft({ po: po.num, label: 'PO renewal', text: `<b>${po.num}</b> ends in ${plural(left, 'day')}.`, to: c.billing,
+      subject: `${po.num} ends on ${fmt(po.end)}`,
+      body: `Hi ${c.name} team,\n\n${po.num} ends on ${fmt(po.end)}. Could you issue a new PO so we can keep invoicing without a gap?\n\nThanks,\nCoLoop Finance` });
+  }
+}
+
+function approve(id) { const m = S.slack.find(x => x.id === id); m.state = 'sent'; m.sentDay = S.today; render(); toast(`Sent to ${m.to}.`); }
+function dismiss(id) { close(S.slack.find(x => x.id === id), 'Dismissed'); render(); }
+function markDone(id) { close(S.slack.find(x => x.id === id), 'Marked done'); render(); }
+function toggleSent(id) { const m = S.slack.find(x => x.id === id); m.show = !m.show; render(); }
+function setSender(k, v) { C[k].sender = v.trim().toLowerCase(); render(); toast(`${C[k].name}'s stored portal address updated.`); }
+
+// ---------- Example ----------
+function loadExample() {
+  S = fresh(); seen = new Set(); effects = []; custSel = 'acme';
+  $('cAmt').value = '50000'; $('cEnd').value = '60'; issuePO();
+  $('fCust').value = 'acme'; $('fAmt').value = '20000'; $('fDue').value = '7'; $('fPo').value = 'PO-4471'; createInvoice();
+  advance(1); enterInPortal('INV-0001');
+  advance(5);
+  $('fCust').value = 'globex'; $('fAmt').value = '8000'; $('fPo').value = ''; createInvoice();
+  advance(2);
+  render(); toast('Example loaded: Acme has a PO and an overdue invoice; Globex has an invoice with no PO.');
+}
+
+// ---------- Rendering ----------
+const isNew = id => seen.has(id) ? '' : 'new';
+const TONE = { problem: 'red', draft: 'blue', todo: '' };
+
+function statusOf(inv) {
+  const c = C[inv.cust];
+  if (inv.paid != null) return ['green', `Paid on ${fmt(inv.paid)}.`];
+  if (!inv.po) return ['red', `No valid PO. Waiting on ${c.name}.`];
+  if (inv.portal === 'rejected') return ['red', `Rejected in ${c.portal}: ${inv.reason}.`];
+  if (inv.portal === 'awaiting') {
+    const d = S.today - inv.prompted;
+    return d >= CONFIRM_DAYS ? ['red', `Not confirmed in ${c.portal} after ${plural(d, 'day')}.`] : ['blue', `Waiting for finance to enter it in ${c.portal}.`];
+  }
+  const late = S.today - inv.due;
+  if (late > 0) return ['red', `Overdue by ${plural(late, 'day')}.`];
+  return ['blue', late === 0 ? `In ${c.portal}. Due today.` : `In ${c.portal}. Due ${fmt(inv.due)}.`];
+}
+
+function needsBadge(inv) {
+  const open = openFor(inv);
+  if (open.some(m => m.kind === 'problem')) return `<span class="badge red">Problem</span>`;
+  if (open.some(m => m.kind === 'draft')) return `<span class="badge blue">Needs approval</span>`;
+  if (open.length) return `<span class="badge">To do</span>`;
+  return '';
+}
+
+function renderInvoices() {
+  if (!S.invs.length && !S.pos.length) {
+    $('p-invoices').innerHTML = `<div class="empty"><b>Nothing to track yet</b>Use the demo controls on the left to issue a PO or create an invoice.</div>`;
+    return;
+  }
+  $('p-invoices').innerHTML = Object.entries(C).map(([key, c]) => {
+    const pos = S.pos.filter(p => p.cust === key), invs = S.invs.filter(i => i.cust === key);
+    if (!pos.length && !invs.length) return '';
+    return `<div class="cust">
+      <div class="cust-head"><span class="cust-name">${c.name}</span><span class="muted">${c.portal}</span></div>
+      <div class="pos">${pos.length ? pos.map(p => `<div class="${isNew(p.id)}"><span class="mono">${p.num}</span> · ${gbp(remaining(p))} of ${gbp(p.amount)} left · ends ${fmt(p.end)}</div>`).join('') : '<span class="t-red">No PO</span>'}</div>
+      ${invs.slice().reverse().map(i => {
+        const [tone, text] = statusOf(i);
+        return `<div class="inv ${isNew(i.id)} ${i.paid != null ? 'paid' : ''}" onclick="openInvoice('${i.num}')">
+          <span class="dot ${tone}"></span>
+          <div class="title"><span class="mono">${i.num}</span> · <span class="num">${gbp(i.amount)}</span></div>
+          <div>${needsBadge(i)}</div>
+          <div class="status t-${tone}">${text}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+}
+
+const LABEL = { green: 'Getting Paid: read', red: "Getting Paid: couldn't read", '': 'Getting Paid: ignored' };
+
+function renderEmails() {
+  $('inbox').innerHTML = S.emails.length ? S.emails.slice().reverse().map(e => `
+    <div class="mail ${isNew(e.id)}" onclick="openEmail(${e.id})">
+      <span class="from mono">${e.from || '(no sender)'}</span><span class="when">${fmt(e.day)}</span>
+      <span class="subj">${e.subject || '(no subject)'}</span><span class="badge ${e.tone}">${LABEL[e.tone]}</span>
+    </div>`).join('') : `<div class="empty">No emails yet.</div>`;
+}
+
+function renderCustomers() {
+  $('p-customers').innerHTML = `<div class="custs">
+    <div class="note">The system only reads emails from these portal addresses. Add each new customer when the account is set up.</div>
+    <table>
+      <tr><th>Customer</th><th>Portal</th><th>Portal email address</th><th>Billing contact</th><th>Account owner</th></tr>
+      ${Object.entries(C).map(([k, c]) => `<tr>
+        <td style="font-weight:500">${c.name}</td><td>${c.portal}</td>
+        <td><input class="input mono" value="${c.sender}" onchange="setSender('${k}', this.value)"></td>
+        <td class="mono">${c.billing}</td><td>${c.owner}</td></tr>`).join('')}
+    </table></div>`;
+}
+
+function renderSlack() {
+  if (!S.slack.length) { $('slack').innerHTML = `<div class="empty">Getting Paid posts here when someone needs to act.<br>Nothing reaches a customer until it's approved here.</div>`; return; }
+  let last = null;
+  $('slack').innerHTML = S.slack.map(m => {
+    const sep = m.day !== last ? `<div class="day-sep">${fmtDay(m.day)}</div>` : '';
+    last = m.day;
+    const open = m.state === 'open';
+    const label = { todo: 'To do', problem: 'Problem', draft: `${m.label} · needs approval` }[m.kind];
+    const tone = open ? TONE[m.kind] : '';
+    const caseBtn = m.inv ? `<button class="btn sm ghost" onclick="openInvoice('${m.inv}')">Open ${m.inv}</button>` : '';
+    const mailBtn = m.email ? `<button class="btn sm ghost" onclick="openEmail(${m.email})">Open email</button>` : '';
+    let body;
+    if (m.kind === 'draft' && open) {
+      body = `<div class="quote"><div class="to">To ${m.to} · ${m.subject}</div>${m.body}</div>
+        <div class="actions"><button class="btn sm primary" onclick="approve(${m.id})">Approve and send</button><button class="btn sm" onclick="dismiss(${m.id})">Dismiss</button>${caseBtn}</div>`;
+    } else if (m.state === 'sent') {
+      body = `<div class="resolved t-green">✓ Sent to ${m.to} on ${fmt(m.sentDay)} · <button class="link" onclick="toggleSent(${m.id})">${m.show ? 'hide' : 'show'} email</button></div>
+        ${m.show ? `<div class="quote"><div class="to">${m.subject}</div>${m.body}</div>` : ''}`;
+    } else if (open && m.kind === 'problem') {
+      body = `<div class="actions"><button class="btn sm" onclick="markDone(${m.id})">Mark done</button>${caseBtn}${mailBtn}</div>`;
+    } else if (open) {
+      body = `<div class="actions"><span class="resolved">${m.hint}</span>${caseBtn}</div>`;
+    } else {
+      body = `<div class="resolved">✓ ${m.note}</div>`;
+    }
+    return `${sep}<div class="msg ${open ? tone : 'closed'} ${isNew(m.id)}">
+      <div class="avatar">GP</div>
+      <div><div class="who">Getting Paid <span class="badge ${tone}">${label}</span></div>
+      <div class="text">${m.text}</div>${body}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderInputs() {
+  const fc = $('fCust').value || 'acme';
+  $('fCust').innerHTML = Object.entries(C).map(([k, c]) => `<option value="${k}" ${k === fc ? 'selected' : ''}>${c.name}</option>`).join('');
+  const custPos = S.pos.filter(p => p.cust === fc);
+  $('fPoHint').innerHTML = custPos.length
+    ? `${C[fc].name}'s POs: ${custPos.map(p => `<button class="link mono" onclick="$('fPo').value='${p.num}'">${p.num}</button>`).join(', ')}. Leave blank or change it to test.`
+    : `${C[fc].name} has no PO yet.`;
+
+  const toEnter = S.invs.filter(i => i.po && i.paid == null && i.portal !== 'entered');
+  $('toEnter').innerHTML = toEnter.length ? toEnter.map(i => `<div class="item">
+    <div class="grow"><span class="mono">${i.num}</span> <span class="muted num">· ${C[i.cust].name} · ${gbp(i.amount)}</span></div>
+    <button class="btn sm" onclick="act(() => enterInPortal('${i.num}'))">Enter in ${C[i.cust].portal}</button></div>`).join('') : `<div class="none">Nothing to enter.</div>`;
+
+  $('custSeg').innerHTML = Object.entries(C).map(([k, c]) => `<button class="${k === custSel ? 'active' : ''}" onclick="custSel='${k}';render()">${c.name} · ${c.portal}</button>`).join('');
+  const inPortal = S.invs.filter(i => i.cust === custSel && i.portal === 'entered' && i.paid == null);
+  $('inPortal').innerHTML = inPortal.length ? `
+    <div class="field"><label>Reason, if rejecting</label><input class="input" id="reason" placeholder="Tax code missing"></div>
+    ${inPortal.map(i => `<div class="item"><div class="grow"><span class="mono">${i.num}</span> <span class="muted num">· ${gbp(i.amount)} · due ${fmt(i.due)}</span></div>
+      <button class="btn sm" onclick="act(() => rejectInPortal('${i.num}'))">Reject</button>
+      <button class="btn sm primary" onclick="act(() => pay('${i.num}'))">Pay</button></div>`).join('')}`
+    : `<div class="none">No invoices entered in ${C[custSel].portal} yet.</div>`;
+  $('portalFrom').value = portalFrom[custSel];
+}
+
+function render() {
+  $('date').textContent = fmtDay(S.today);
+  $('today').textContent = fmtDay(S.today);
+  renderInputs(); renderInvoices(); renderEmails(); renderCustomers(); renderSlack();
+  if (S.slack.some(m => !seen.has(m.id))) $('slack').scrollTop = 1e6;
+  [...S.pos, ...S.invs, ...S.emails, ...S.slack].forEach(x => seen.add(x.id));
+}
+
+// ---------- Detail sheets (product) ----------
+function openSheet(html) { $('sheet').innerHTML = html; $('overlay').classList.add('open'); }
+function closeSheet() { $('overlay').classList.remove('open'); }
+document.addEventListener('keydown', e => e.key === 'Escape' && closeSheet());
+const sheetHead = (title, sub) => `<div class="sheet-head"><div><h2>${title}</h2><div>${sub}</div></div><button class="btn sm ghost x" onclick="closeSheet()">Close</button></div>`;
+
+function openInvoice(num) {
+  const i = findInv(num), c = C[i.cust], po = S.pos.find(p => p.num === i.po), [tone, text] = statusOf(i);
+  const portal = { none: 'Not entered', awaiting: 'Not entered yet', entered: 'Entered', rejected: 'Rejected' }[i.portal];
+  openSheet(`${sheetHead(`<span class="mono" style="font-size:16px">${i.num}</span> · ${gbp(i.amount)}`, `<span class="muted">${c.name} · </span><span class="t-${tone}">${text}</span>`)}
+    <div class="sheet-body">
+      <h4>Details</h4>
+      <dl class="kv">
+        <dt>Issued</dt><dd>${fmt(i.issued)}</dd>
+        <dt>Due</dt><dd>${fmt(i.due)}</dd>
+        <dt>${c.portal}</dt><dd>${portal}</dd>
+        <dt>PO</dt><dd>${po ? `<span class="mono">${po.num}</span> · ${gbp(remaining(po))} left · ends ${fmt(po.end)}` : 'None'}</dd>
+        <dt>Billing contact</dt><dd class="mono">${c.billing}</dd>
+        <dt>Account owner</dt><dd>${c.owner}</dd>
+      </dl>
+      <h4>History</h4>
+      <div class="log">${i.log.map(([d, t]) => `<div class="d">${fmt(d)}</div><div>${t}</div>`).join('')}</div>
+    </div>`);
+}
+
+function openEmail(id) {
+  const e = S.emails.find(x => x.id === id);
+  const fields = e.parsed ? Object.entries(e.parsed).filter(([k]) => !k.startsWith('_')) : null;
+  openSheet(`${sheetHead(e.subject || '(no subject)', `<span class="${e.tone ? 't-' + e.tone : 'muted'}">${e.verdict}</span>`)}
+    <div class="sheet-body">
+      ${fields ? `<h4>What the parser read</h4><dl class="kv mono">${fields.map(([k, v]) => `<dt>${k}</dt><dd>${v ?? '<span class="faint">null</span>'}</dd>`).join('')}</dl>`
+               : `<h4>Not read</h4><div class="muted">The sender isn't a stored portal address, so the email never reaches the parser.</div>`}
+      <h4>Email</h4>
+      <div class="raw mono">From: ${e.from}\nDate: ${fmtFull(e.day)}\nSubject: ${e.subject}\n\n${e.body}</div>
+    </div>`);
+}
+
+// ---------- Wiring ----------
+$('fCust').onchange = () => { const p = S.pos.filter(x => x.cust === $('fCust').value).at(-1); $('fPo').value = p ? p.num : ''; render(); };
+$('portalFrom').onchange = e => { portalFrom[custSel] = e.target.value.trim().toLowerCase(); toast(`${C[custSel].portal} now sends from ${portalFrom[custSel]}.`); };
+
+const presets = [
+  ['Customer reply (ignored)', 'jane.doe@acme.example', 'Re: Invoice INV-0001', 'Thanks, we have it. Should be paid on the next run. Jane'],
+  ['New PO from an unknown address (ignored)', 'procurement@acme-group.example', 'New PO for CoLoop', 'Please find PO-4600 for £30,000, valid until 30 Jun 2027.'],
+  ['Unclear portal email', 'no-reply@acme.coupahost.com', 'Notification', 'A document linked to your account has changed status. Ref 99120.'],
+  ['Portal email: PO issued', 'no-reply@acme.coupahost.com', 'Purchase Order PO-5000 issued', 'Acme Corp has issued Purchase Order PO-5000.\n\nTotal: GBP 40,000\nValid until: 31 Mar 2027'],
+  ['Blank', '', '', ''],
+];
+$('preset').innerHTML = presets.map((p, i) => `<option value="${i}">${p[0]}</option>`).join('');
+$('preset').onchange = () => { const p = presets[$('preset').value]; $('eFrom').value = p[1]; $('eSubj').value = p[2]; $('eBody').value = p[3]; };
+$('preset').onchange();
+
+document.querySelectorAll('.tabs').forEach(g => g.querySelectorAll('.tab').forEach(tab => tab.onclick = () => {
+  g.querySelectorAll('.tab').forEach(t => { t.classList.remove('active'); $(t.dataset.pane).classList.remove('active'); });
+  tab.classList.add('active'); tab.classList.remove('ping'); $(tab.dataset.pane).classList.add('active');
+}));
+
+let toastTimer;
+function toast(html) {
+  const t = $('toast'); t.innerHTML = `<span class="k">Demo · what just happened</span>${html}`; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
+}
+
+S = fresh(); render();
+if (location.hash === '#example') loadExample();
+</script>
+</body>
+</html>
