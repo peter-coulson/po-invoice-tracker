@@ -6,11 +6,11 @@ Dummy data only.
 
 ## How it works
 
-Every input becomes one standard event. The core applies the rules to its records and returns tasks.
+Every input becomes one standard event. The core applies the rules to its records and returns effects: Slack posts, Slack updates and approved emails.
 
 ```
 Stripe ─┐
-Email  ─┼─> adapter ─> Event ─> core (rules, records) ─> tasks ─> Slack / email
+Email  ─┼─> adapter ─> Event ─> core (rules, records) ─> effects ─> Slack / email
 Slack  ─┤
 Clock  ─┘
 ```
@@ -18,27 +18,45 @@ Clock  ─┘
 - **Events are handled when they arrive.** That covers Stripe invoices and payments, portal emails, and approvals in Slack.
 - **Day-count rules run once a day** in `run_daily(today)`. These are chasers, renewals and missing confirmations.
   - A rule fires when its threshold has passed and its task doesn't exist yet.
-  - Running it twice does nothing extra, and a missed day catches up.
+  - Running it twice does nothing extra. A missed day catches up, but only the latest step in a series fires, so a missed week sends one chaser, not two.
 - **The parser (OpenAI) turns a portal email into fixed fields with a confidence.** Only emails from a customer's stored portal addresses reach it.
-  - Low confidence goes to a person.
-  - So does a field that doesn't match a record.
+  - Low confidence goes to a person, and so does a garbled email.
+  - So does a field that doesn't match a record: an unknown invoice, a PO already recorded, or a PO email missing its amount or end date.
+
+## Rules
+
+| Trigger | Task |
+|---|---|
+| Stripe invoice cites a live PO (same customer, in date, enough left) | Slack: enter it in the portal against that PO |
+| Stripe invoice with no PO number, an unknown, expired or used-up PO | Slack: ask the customer for a PO |
+| A PO arrives for a customer with unmatched invoices | Matches those that cite no PO, or this PO, if it covers them |
+| No portal confirmation 3 days after the prompt | Slack: check the portal |
+| Portal rejection email | Slack: fix and resubmit, with the reason |
+| PO has less left than the invoice just billed | Draft: top-up request |
+| PO ends within 60, 30 or 7 days | Draft: renewal request |
+| Invoice entered in the portal and unpaid 1, 7, 14 days after due | Draft: chaser; the last goes to the account owner |
+| Payment in Stripe | The invoice's open tasks close |
+
+Drafts go out only when approved in Slack. Approval re-checks the record first: a chaser for an invoice paid since, or a renewal or top-up for a PO since replaced, closes without sending. A dismissed task is never recreated.
+
+Chasers only go for invoices the portal has confirmed. An unconfirmed invoice gets the "check the portal" alert instead.
 
 ## Events
 
 ```json
-{"source": "stripe | email | slack | clock", "kind": "...", "occurred_at": "2026-12-10T09:00:00Z", "payload": {}}
+{"source": "stripe | email | slack | clock", "kind": "...", "occurred_at": "2027-01-04T09:00:00+00:00", "payload": {}}
 ```
 
 | kind | payload |
 |---|---|
-| `invoice_created` | `stripe_id`, `number`, `customer_id`, `amount`, `issued`, `due`, `po_number` |
+| `invoice_created` | `stripe_id`, `number`, `customer_id`, `amount` (pence), `issued`, `due`, `po_number` |
 | `invoice_paid` | `stripe_id`, `paid_at` |
 | `email_received` | `message_id`, `from`, `subject`, `body` |
 | `task_approved` | `task_id` |
 | `task_dismissed` | `task_id` |
 | `day_passed` | `today` |
 
-Tests, the demo and real adapters all produce exactly these.
+Tests, the demo and the adapters all produce exactly these. The service turns `occurred_at` into a UK date and passes it to the core.
 
 ## Invariants
 
@@ -48,27 +66,44 @@ Tests, the demo and real adapters all produce exactly these.
 4. The core takes the date as input and does no I/O.
 5. Every input enters as an event, including the demo's.
 
+## Layout
+
+| Path | What |
+|---|---|
+| `tracker/core.py` | The rules. Pure: `handle(state, event, today, parse, cfg)` and `run_daily(state, today, cfg)` |
+| `tracker/models.py` | Records, events and effects (pydantic). Amounts in pence |
+| `tracker/app.py` | `Tracker`: loads and saves records, runs the core, carries out effects |
+| `tracker/store.py` | SQLite mirror of the models |
+| `tracker/adapters.py` | Raw Stripe JSON, `.eml` and Slack payloads to events; mock Slack and mailer |
+| `tracker/parser.py` | OpenAI parser |
+| `tracker/demo.py`, `tracker/static/` | The demo server and page |
+| `config/settings.toml` | Every number: day counts, confidence threshold, model |
+| `config/templates/` | Every customer email and Slack message, one file each |
+| `config/prompts/parser.txt` | The parser's instructions |
+| `config/customers.json` | Demo customers and their portal addresses |
+| `tests/`, `evals/` | Frozen: written first, never edited after (a checksum test enforces it) |
+
 ## Running
 
 ```sh
 uv sync
-uv run pytest                 # deterministic tests, fake parser, no network
+uv run pytest                 # deterministic, fake parser, no network
+uv run pytest --openai        # also the eval, the raw-input timeline and the demo with OpenAI
+uv run python -m tracker.eval # parser eval report
 uv run python -m tracker.demo # demo at http://localhost:8000
 ```
 
-Parser eval. This calls OpenAI and needs `OPENAI_API_KEY`:
-
-```sh
-uv run python -m tracker.eval
-```
+The parser, the eval and the demo need `OPENAI_API_KEY`, in the environment or in `.env`.
 
 ## Tests
 
-- **Scenarios.** Each scenario is a sequence of events with an expected end state: records, tasks and messages. They cover the full flow from PO to payment and every exception path.
-  - They use a fake parser, so they are fast and repeatable.
-  - The demo script is one of them.
-- **Parser eval.** Invented portal emails, including garbled and ambiguous ones, each with expected fields. The eval reports a score.
-  - Run it on demand, since it costs API calls and results vary between runs.
+- **Timeline.** Three customers over four months, written as a story of events, day advances and checkpoints. It covers PO to payment, chasers to the account owner, a missing PO, a rejection, a missing confirmation, top-up and renewals, and noise.
+  - It runs twice: standard event JSON with a fake parser (deterministic), and raw Stripe JSON, `.eml` files and Slack payloads through the real adapters and the OpenAI parser.
+- **Scenarios.** Exception paths in the same format: paid before approval, a skipped week, a dismissed task, expired and used-up POs, another customer's PO, unknown invoices, incomplete PO emails, a replaced PO, a repeated Stripe event.
+- **Structure.** The core imports no I/O and never reads the clock; no day counts or customer-facing text in code; the service only takes events; the demo goes through the adapters.
+- **Config.** Changing a setting or a template changes behaviour.
+- **Demo.** Scripted clicks over HTTP reproduce the start of the Acme story.
+- **Parser eval.** 15 invented portal emails (Coupa and Ariba styles, mixed date and amount formats, forwarded, HTML-only, truncated, garbled, irrelevant), each with expected fields. Pass bar: at least 90% right and zero confident misreads. A misread is any wrong field at or above the confidence threshold.
 
 ## Demo vs production
 
@@ -86,7 +121,7 @@ Chosen to keep the build to one afternoon. Each could be added without changing 
 - Human replies are not read. Reading "paying Friday" to pause chasers would be the first addition.
 - Emails from unknown senders are ignored, not flagged.
 - Finance enters invoices into portals by hand, because portals vary and a wrong submission is costly.
-- One PO per invoice. No partial payments, credit notes or disputes.
+- One PO per invoice. No partial payments, credit notes, disputes or PO change orders (a second email about a recorded PO goes to a person).
 - Calendar days, UK time.
 - Stripe is the record of payment. There is no bank reconciliation.
 - No retries. There is one Slack channel with no backup owners.
