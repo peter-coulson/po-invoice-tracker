@@ -288,7 +288,7 @@ def daily(run: Run):
             continue
         final = n == len(days)
         to = parseaddr(customer.owner)[1] if final else customer.billing_contact
-        ctx = context(state, cfg, customer, invoice, po, chaser_number=n, previous_chasers=n - 1, to=to)
+        ctx = context(state, cfg, customer, invoice, po, chaser_number=n, to=to)
         run.add(f"{invoice.id}:chaser:{n}", "chaser", customer, "slack_final_chaser" if final else "slack_chaser",
                 ctx, invoice=invoice, po=po, email=draft(cfg, "final_chaser" if final else "chaser", ctx, to))
 

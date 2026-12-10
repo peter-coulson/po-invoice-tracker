@@ -12,6 +12,8 @@ Fields. Use null for any field the email does not state.
 - end_date: for po_created only, the date the PO ends, expires or is valid until, as YYYY-MM-DD. Not the order, start or need-by date. Numeric dates are day-first (UK): 02/01/2028 is 2 January 2028. Written dates are read as written: "March 31, 2027" is 2027-03-31.
 - invoice_number: exactly as written, e.g. "INV-0042".
 - rejection_reason: for invoice_rejected, the reason copied word for word, without a label such as "Reason:" or "Comments from Beta Ltd:".
-- confidence: from 0 to 1, how sure you are that the kind and every field are right. Below 0.5 if the email is garbled or corrupted, if it is cut off where a field you need would be, or if you are unsure of the kind.
+- confidence: from 0 to 1, how sure you are that you could read the email and that the kind and every field are right.
+
+Garbled or corrupted text (mojibake, broken encoding, placeholder junk such as "[object Object]" or "PO-??") cannot be read, so you cannot know what it was about: use kind other and confidence 0.2 or lower, even if no PO or invoice is visible. Also use confidence below 0.5 if the email is cut off where a field you need would be, or if you are unsure of the kind. A clear email that is simply not about a PO or invoice is kind other with high confidence.
 
 A forwarded email counts as the original message inside it.

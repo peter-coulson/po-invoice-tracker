@@ -1,1 +1,1 @@
-{invoice_number} ({amount}, {customer}) was due on {due} and is still unpaid after {previous_chasers} chasers. The last one goes to the account owner, {owner_name}.
+{invoice_number} ({amount}, {customer}) was due on {due} and is still unpaid. Final chaser: to the account owner, {owner_name}, to raise with {customer}.

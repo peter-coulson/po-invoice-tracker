@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Getting Paid · Demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --fg: #09090b; --muted: #71717a; --faint: #a1a1aa;
+    --border: #e4e4e7; --subtle: #f4f4f5; --hover: #fafafa;
+    --red: #dc2626; --red-bg: #fef2f2; --red-line: #fecaca;
+    --blue: #2563eb; --blue-bg: #eff6ff; --blue-line: #bfdbfe;
+    --green: #16a34a; --green-bg: #f0fdf4; --green-line: #bbf7d0;
+    --amber: #92400e; --amber-bg: #fffbeb; --amber-mid: #fef3c7; --amber-line: #fcd34d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    color: var(--fg); background: #fff; -webkit-font-smoothing: antialiased;
+    display: grid; grid-template-columns: 330px 1fr 420px; height: 100vh;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; }
+  .muted { color: var(--muted); }
+  .faint { color: var(--faint); }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .btn {
+    height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--border);
+    background: #fff; cursor: pointer; font-weight: 500; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn:hover { background: var(--subtle); }
+  .btn.primary { background: var(--fg); color: #fff; border-color: var(--fg); }
+  .btn.primary:hover { background: #27272a; }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn.ghost:hover { color: var(--fg); }
+  .btn.sm { height: 28px; padding: 0 10px; font-size: 12px; }
+  .btn.block { width: 100%; }
+  .link { background: none; border: 0; padding: 0; cursor: pointer; color: inherit; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--faint); }
+
+  .badge { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; border: 1px solid var(--border); color: var(--muted); background: #fff; }
+  .badge.red { color: var(--red); background: var(--red-bg); border-color: var(--red-line); }
+  .badge.blue { color: var(--blue); background: var(--blue-bg); border-color: var(--blue-line); }
+  .badge.green { color: var(--green); background: var(--green-bg); border-color: var(--green-line); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--faint); }
+  .dot.red { background: var(--red); } .dot.blue { background: var(--blue); } .dot.green { background: var(--green); }
+  .t-red { color: var(--red); } .t-blue { color: var(--blue); } .t-green { color: var(--green); }
+
+  .tabs { display: flex; gap: 20px; }
+  .tab { background: none; border: 0; padding: 0 0 10px; cursor: pointer; color: var(--muted); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; position: relative; }
+  .tab.active { color: var(--fg); border-color: var(--fg); }
+  .tab.ping::after { content: ""; position: absolute; top: 2px; right: -8px; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 4px; }
+  .field .hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .input { width: 100%; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px; background: #fff; outline: none; }
+  textarea.input { height: 96px; padding: 8px 10px; resize: vertical; line-height: 1.45; }
+  .input:focus { border-color: var(--faint); box-shadow: 0 0 0 3px var(--subtle); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .item { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--subtle); }
+  .item:first-child { border-top: 0; padding-top: 0; }
+  .item .grow { flex: 1; min-width: 0; }
+  .none { color: var(--faint); font-size: 12px; }
+
+  /* ---------- Demo zone ---------- */
+  .demo { background: var(--amber-bg); border-right: 2px dashed var(--amber-line); overflow-y: auto; }
+  .zone-strip { height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 20px; position: sticky; top: 0; z-index: 2; }
+  .demo .zone-strip { background: var(--amber-mid); color: var(--amber); border-bottom: 1px solid var(--amber-line); }
+  .zone-tag { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .zone-note { font-size: 12px; opacity: .85; }
+  .demo .card { background: #fff; border: 1px solid #fde68a; border-radius: 10px; margin: 14px 16px; }
+  .demo .card-body { padding: 14px 16px; }
+  .demo .card-body + .card-body { border-top: 1px solid #fef3c7; }
+  .demo h3 { font-size: 13px; font-weight: 600; }
+  .demo .sub { color: var(--muted); font-size: 12px; margin: 1px 0 12px; }
+  .clock { display: flex; align-items: center; gap: 8px; }
+  .clock .date { font-weight: 600; font-size: 15px; flex: 1; font-variant-numeric: tabular-nums; }
+  .demo .tabs { padding: 4px 20px 0; border-bottom: 1px solid #fde68a; margin-top: 4px; }
+  .role { color: var(--amber); font-size: 12px; padding: 12px 20px 0; }
+  .seg { display: flex; background: var(--subtle); border-radius: 8px; padding: 3px; margin-bottom: 12px; }
+  .seg button { flex: 1; height: 28px; border: 0; background: transparent; border-radius: 6px; cursor: pointer; color: var(--muted); font-weight: 500; }
+  .seg button.active { background: #fff; color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+  /* ---------- The app ---------- */
+  .app { overflow-y: auto; min-width: 0; background: #f8fafc; }
+  .app .zone-strip { background: #fff; border-bottom: 1px solid var(--border); }
+  .brand { font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
+  .app .zone-tag { color: var(--muted); }
+  .today { margin-left: auto; color: var(--muted); }
+  .today b { color: var(--fg); font-weight: 600; }
+  .app-head { position: sticky; top: 44px; z-index: 1; background: #fff; padding: 16px 24px 0; border-bottom: 1px solid var(--border); }
+  .app-head h2 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .app-head p { color: var(--muted); margin: 1px 0 12px; }
+
+  /* ---------- Other apps (mocked) ---------- */
+  .others { background: #f5f3ff; border-left: 2px dashed #c4b5fd; display: grid; grid-template-rows: 44px 3fr 2fr; gap: 12px; padding-bottom: 12px; min-height: 0; height: 100vh; }
+  .others .zone-strip { background: #ede9fe; color: #5b21b6; border-bottom: 1px solid #ddd6fe; position: static; }
+  .window { margin: 0 12px; background: #fff; border: 1px solid #ddd6fe; border-radius: 10px; display: grid; grid-template-rows: auto 1fr; min-height: 0; overflow: hidden; box-shadow: 0 1px 3px rgba(91,33,182,.06); }
+  .window-bar { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid #ede9fe; background: #faf8ff; }
+  .window-bar .app-name { font-weight: 600; }
+  .window-bar .where { color: var(--muted); }
+  .window-bar .count { margin-left: auto; }
+  .window-body { overflow-y: auto; min-height: 0; }
+
+  .cust { margin: 16px 24px; padding: 16px 18px 10px; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+  .cust-head { display: flex; align-items: baseline; gap: 8px; }
+  .cust-name { font-size: 14px; font-weight: 600; }
+  .pos { margin: 3px 0 12px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .inv {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 0 10px; align-items: center;
+    padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; cursor: pointer; background: #f8fafc;
+  }
+  .inv:hover { border-color: var(--faint); background: #fff; }
+  .inv .title { font-weight: 500; }
+  .inv .status { grid-column: 2 / -1; font-size: 12.5px; }
+  .inv.paid { opacity: .6; }
+  .empty { padding: 48px 32px; text-align: center; color: var(--muted); }
+  .empty b { color: var(--fg); font-weight: 600; display: block; margin-bottom: 4px; }
+
+  .mail { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--subtle); cursor: pointer; }
+  .mail:hover { background: var(--hover); }
+  .mail .from { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mail .when { font-size: 12px; color: var(--faint); }
+  .mail .subj { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .custs { margin: 16px 24px; padding: 16px 18px; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+  .custs .note { color: var(--muted); margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11px; font-weight: 500; color: var(--muted); padding: 6px 8px 6px 0; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--subtle); vertical-align: middle; }
+  td .input { height: 28px; font-size: 12px; }
+
+  /* Slack */
+  .window .empty { padding: 28px 20px; }
+  .day-sep { display: flex; align-items: center; gap: 10px; padding: 12px 20px 0; font-size: 11px; color: var(--faint); font-weight: 500; }
+  .day-sep::before, .day-sep::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  .msg { display: grid; grid-template-columns: 32px 1fr; gap: 10px; padding: 12px 20px; border-left: 3px solid transparent; }
+  .msg.red { border-left-color: var(--red); }
+  .msg.blue { border-left-color: var(--blue); }
+  .avatar { width: 32px; height: 32px; border-radius: 7px; background: var(--fg); color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 600; }
+  .msg .who { font-weight: 600; display: flex; gap: 8px; align-items: center; }
+  .msg .text { margin: 3px 0 8px; }
+  .quote { border-left: 3px solid var(--border); padding: 4px 12px; margin: 4px 0 10px; color: #3f3f46; white-space: pre-wrap; font-size: 12.5px; background: #fff; }
+  .quote .to { color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+  .actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .msg.closed .avatar { background: var(--faint); }
+  .msg.closed .text, .msg.closed .who { color: var(--muted); }
+  .resolved { font-size: 12px; color: var(--muted); }
+  .resolved.t-green { color: var(--green); }
+
+  @keyframes flash { from { background: #fef9c3; } to { background: transparent; } }
+  .new { animation: flash 2.4s ease-out; }
+
+  /* Sheet */
+  .scrim { position: fixed; inset: 0; background: rgba(9,9,11,.2); opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 10; }
+  .sheet { position: fixed; top: 0; right: 0; bottom: 0; width: 500px; background: #fff; border-left: 1px solid var(--border); box-shadow: -8px 0 30px rgba(0,0,0,.08); transform: translateX(100%); transition: transform .2s ease; z-index: 11; overflow-y: auto; }
+  .open .scrim { opacity: 1; pointer-events: auto; }
+  .open .sheet { transform: none; }
+  .sheet-head { padding: 22px 28px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 12px; }
+  .sheet-head h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .sheet-head .x { margin-left: auto; }
+  .sheet-body { padding: 4px 28px 32px; }
+  .sheet h4 { font-size: 12px; font-weight: 600; color: var(--muted); margin: 22px 0 10px; }
+  .kv { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { font-variant-numeric: tabular-nums; }
+  .log { display: grid; grid-template-columns: 52px 1fr; gap: 8px 12px; }
+  .log .d { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .raw { background: var(--hover); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; white-space: pre-wrap; line-height: 1.55; }
+
+  /* Toast belongs to the demo, so it's amber */
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 16px); opacity: 0; background: var(--amber-mid); color: var(--amber); border: 1px solid var(--amber-line); padding: 10px 16px; border-radius: 10px; font-size: 12.5px; transition: all .2s; pointer-events: none; z-index: 20; max-width: 560px; line-height: 1.6; box-shadow: 0 6px 20px rgba(146,64,14,.12); }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast .k { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; display: block; margin-bottom: 2px; }
+  .toast.error { background: var(--red-bg); color: var(--red); border-color: var(--red-line); }
+
+  /* Busy: an OpenAI call can take a few seconds */
+  body.busy .demo button, body.busy .others button { pointer-events: none; opacity: .55; }
+  body.busy { cursor: progress; }
+  .spin { width: 12px; height: 12px; border: 2px solid var(--amber-line); border-top-color: var(--amber); border-radius: 50%; display: inline-block; animation: spin .7s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .mail.out .from::before { content: "→ "; }
+  .pos .po-line { display: flex; gap: 8px; align-items: center; }
+  .seg button { font-size: 12px; }
+</style>
+</head>
+<body>
+
+<!-- ================= DEMO ZONE ================= -->
+<section class="demo">
+  <div class="zone-strip"><span class="zone-tag">Demo controls</span><span class="zone-note">Not part of the product</span></div>
+
+  <div class="card"><div class="card-body">
+    <div class="sub" style="margin-bottom:6px">Demo date</div>
+    <div class="clock">
+      <span class="date" id="date"></span>
+      <button class="btn sm" onclick="api('advance', {days: 1})">+1 day</button>
+      <button class="btn sm" onclick="api('advance', {days: 7})">+1 week</button>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:10px">
+      <button class="link muted" style="font-size:12px" onclick="api('example', {}, 'Replaying the start of the Acme story. Two emails go through OpenAI.')">Load example</button>
+      <button class="link muted" style="font-size:12px" onclick="api('reset')">Reset</button>
+    </div>
+  </div></div>
+
+  <div class="tabs">
+    <button class="tab active" data-pane="as-finance">Finance</button>
+    <button class="tab" data-pane="as-customer">Customer</button>
+    <button class="tab" data-pane="as-email">Any email</button>
+  </div>
+
+  <div class="pane active" id="as-finance">
+    <div class="role">Act as CoLoop's finance team.</div>
+    <div class="card">
+      <div class="card-body">
+        <h3>Create an invoice in Stripe</h3>
+        <div class="sub">Include the customer's PO number.</div>
+        <div class="field"><label>Customer</label><select class="input" id="fCust"></select></div>
+        <div class="row2">
+          <div class="field"><label>Amount (£)</label><input class="input num" id="fAmt" value="20000"></div>
+          <div class="field"><label>Due in</label>
+            <select class="input" id="fDue"><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option></select>
+          </div>
+        </div>
+        <div class="field"><label>PO number</label><input class="input mono" id="fPo" placeholder="None">
+          <div class="hint" id="fPoHint"></div>
+        </div>
+        <button class="btn primary block" onclick="createInvoice()">Create invoice</button>
+      </div>
+      <div class="card-body">
+        <h3>Enter invoices in customer portals</h3>
+        <div class="sub">Slack tells you when one is ready.</div>
+        <div id="toEnter"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pane" id="as-customer">
+    <div class="role">Act as the customer and their portal.</div>
+    <div class="card">
+      <div class="card-body">
+        <div class="seg" id="custSeg" style="margin-bottom:0"></div>
+      </div>
+      <div class="card-body">
+        <h3>Issue a PO</h3>
+        <div class="sub">Approves a budget for CoLoop to bill against. The portal emails it.</div>
+        <div class="row2">
+          <div class="field"><label>Amount (£)</label><input class="input num" id="cAmt" value="50000"></div>
+          <div class="field"><label>Ends in</label><select class="input" id="cEnd"></select></div>
+        </div>
+        <button class="btn primary block" onclick="issuePO()">Issue PO</button>
+      </div>
+      <div class="card-body">
+        <h3>Invoices in the portal</h3>
+        <div class="sub">Reject one, or pay it.</div>
+        <div id="inPortal"></div>
+      </div>
+      <div class="card-body">
+        <h3>Portal sends email from</h3>
+        <div class="sub">Change it to see what happens when a portal moves address.</div>
+        <input class="input mono" id="portalFrom">
+      </div>
+    </div>
+  </div>
+
+  <div class="pane" id="as-email">
+    <div class="role">Send any email to the finance inbox.</div>
+    <div class="card"><div class="card-body">
+      <div class="field"><label>Start from</label><select class="input" id="preset"></select></div>
+      <div class="field"><label>From</label><input class="input mono" id="eFrom"></div>
+      <div class="field"><label>Subject</label><input class="input" id="eSubj"></div>
+      <div class="field"><label>Body</label><textarea class="input" id="eBody"></textarea></div>
+      <button class="btn primary block" onclick="sendEmail()">Send email</button>
+    </div></div>
+  </div>
+</section>
+
+<!-- ================= THE APP ================= -->
+<section class="app">
+  <div class="zone-strip">
+    <span class="brand">Getting Paid</span>
+    <span class="zone-tag">· The app</span>
+    <span class="today">Today <b id="today"></b></span>
+  </div>
+  <div class="app-head">
+    <h2>Tracker</h2>
+    <p>Every portal invoice, from PO to payment.</p>
+    <div class="tabs">
+      <button class="tab active" data-pane="p-invoices">Invoices</button>
+      <button class="tab" data-pane="p-customers">Customers</button>
+    </div>
+  </div>
+  <div class="pane active" id="p-invoices"></div>
+  <div class="pane" id="p-customers"></div>
+</section>
+
+<!-- ================= OTHER APPS (MOCKED) ================= -->
+<section class="others">
+  <div class="zone-strip"><span class="zone-tag">Other apps</span><span class="zone-note">Mocked so you can watch them</span></div>
+  <div class="window">
+    <div class="window-bar"><span class="app-name">Slack</span><span class="where" id="channel"></span></div>
+    <div class="window-body" id="slack"></div>
+  </div>
+  <div class="window">
+    <div class="window-bar"><span class="app-name">Email</span><span class="where" id="mailbox"></span></div>
+    <div class="window-body" id="inbox"></div>
+  </div>
+</section>
+
+<div id="overlay"><div class="scrim" onclick="closeSheet()"></div><aside class="sheet" id="sheet"></aside></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// All state lives on the server. Each button posts one action; the server builds the raw
+// Stripe JSON, email or Slack payload, runs it through the real adapters, and returns the view.
+
+// ---------- Formatting ----------
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const D = iso => new Date(iso.slice(0, 10) + 'T00:00:00Z');
+const fmt = iso => { const d = D(iso); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; };
+const fmtFull = iso => `${fmt(iso)} ${D(iso).getUTCFullYear()}`;
+const fmtDay = iso => D(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const days = (a, b) => Math.round((D(b) - D(a)) / 864e5);
+const gbp = p => V.settings.currency_symbol + (p / 100).toLocaleString('en-GB', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 });
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const q = s => esc(JSON.stringify(s));
+const refs = s => esc(s).replace(/\b(INV-\d+|PO-\d+)\b/g, '<b>$1</b>');
+const $ = id => document.getElementById(id);
+
+// ---------- Server ----------
+let V = null, busy = false, seen = new Set(), custSel = 'cus_acme';
+
+async function api(action, body = {}, note = null) {
+  if (busy) return;
+  busy = true; document.body.classList.add('busy');
+  if (note) toast(`<span class="spin"></span>${note}`, false, true);
+  const before = V;
+  try {
+    const r = await fetch('/api/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || r.statusText);
+    V = data; render();
+    const lines = explain(action, before, V);
+    if (lines.length) toast(lines.join('<br>')); else hideToast();
+  } catch (e) {
+    toast(`Something went wrong: ${esc(e.message)}`, true);
+  } finally {
+    busy = false; document.body.classList.remove('busy');
+  }
+}
+const READING = 'Reading the email with OpenAI…';
+
+// ---------- Lookups ----------
+const cust = id => V.customers.find(c => c.id === id);
+const portalName = c => V.settings.portal_names[c.portal];
+const inv = id => V.invoices.find(i => i.id === id);
+const po = id => V.pos.find(p => p.id === id);
+const task = id => V.tasks.find(t => t.id === id);
+const openTasks = pred => V.tasks.filter(t => t.state === 'open' && pred(t));
+const CUSTOMER_KINDS = ['chaser', 'topup', 'renewal'];
+const PROBLEM_KINDS = ['no_po', 'unconfirmed', 'rejected', 'unreadable'];
+
+function draftLabel(t) {
+  if (t.kind === 'chaser') {
+    const n = +t.id.split(':').pop();
+    return t.email.to === ownerEmail(cust(t.customer_id)) ? 'Final chaser' : `Chaser ${n}`;
+  }
+  return { topup: 'PO top-up', renewal: 'PO renewal' }[t.kind];
+}
+const ownerEmail = c => (c.owner.match(/<(.+)>/) || [, c.owner])[1];
+const ownerName = c => c.owner.replace(/\s*<.+>/, '');
+
+function rejectionReason(i) {
+  const e = V.emails.filter(e => e.refs.includes(i.id) && e.parsed?.kind === 'invoice_rejected').pop();
+  return e?.parsed.rejection_reason;
+}
+
+// ---------- What just happened ----------
+function explain(action, before, after) {
+  if (action === 'reset') return ['Reset: three customers, nothing else.'];
+  if (action === 'example') return ['Example loaded: Acme has an overdue invoice with a chaser to approve. Beta has an invoice with no PO.'];
+  const lines = [];
+  for (const e of after.events.filter(e => e.id > after.since)) lines.push(describe(e));
+  if (action === 'advance') {
+    const added = before ? after.tasks.length - before.tasks.length : 0;
+    lines.push(`Moved to ${fmtDay(after.today)}. The daily check ran. ${added ? plural(added, 'new Slack message') + '.' : 'Nothing new.'}`);
+  }
+  return lines.filter(Boolean);
+}
+
+function describe(e) {
+  const p = e.payload;
+  if (e.kind === 'invoice_created') {
+    if (e.outcome === 'matched') {
+      const i = inv(p.number), c = cust(i.customer_id);
+      const low = task(`${i.po_id}:topup`)?.created === V.today && task(`${i.po_id}:topup`).state === 'open';
+      return `Stripe created ${p.number} → matched to ${i.po_id}. Slack asks finance to enter it in ${portalName(c)}.` +
+        (low ? `<br>${i.po_id} is running low → top-up request drafted.` : '');
+    }
+    if (e.outcome === 'no_po') return `Stripe created ${p.number} → no valid PO. Problem posted to Slack.`;
+    return 'Stripe event ignored: not a portal customer, or a repeat.';
+  }
+  if (e.kind === 'invoice_paid') return `Stripe recorded payment for ${e.refs[0]}. Its open Slack items closed.`;
+  if (e.kind === 'email_received') {
+    if (e.outcome === 'ignored' && !e.parsed) return `Email from ${esc(p.from || 'no sender')} ignored: not a stored portal address. It never reached the parser.`;
+    if (e.outcome === 'ignored') return 'OpenAI read the email: not about a PO or an invoice. Labelled ignored.';
+    if (e.outcome === 'flagged') return "The email couldn't be read cleanly → posted to Slack for a person.";
+    const k = e.parsed.kind;
+    if (k === 'po_created') return `OpenAI read it → ${e.parsed.po_number} recorded.` + (e.refs.length > 1 ? ` Matched to ${e.refs.slice(1).join(', ')}; Slack asks finance to enter it.` : '');
+    if (k === 'invoice_entered') return `OpenAI read it → ${e.parsed.invoice_number} marked as entered. Its Slack to-do closed.`;
+    if (k === 'invoice_rejected') return `OpenAI read it → ${e.parsed.invoice_number} rejected (“${esc(e.parsed.rejection_reason)}”). Posted to Slack.`;
+  }
+  if (e.kind === 'task_approved') {
+    const t = task(p.task_id);
+    return {
+      sent: `Approved in Slack → sent to ${esc(t?.email?.to)}.`,
+      done: 'Marked done in Slack.',
+      not_needed: 'Approved, but the re-check found it was no longer needed. Closed without sending.',
+      stale: 'Already closed. Nothing sent.',
+    }[e.outcome];
+  }
+  if (e.kind === 'task_dismissed') return e.outcome === 'dismissed' ? "Dismissed. It won't come back." : 'Already closed.';
+  return '';
+}
+
+// ---------- Rendering: the app ----------
+const isNew = key => seen.has(key) ? '' : 'new';
+
+function statusOf(i) {
+  const c = cust(i.customer_id), portal = portalName(c);
+  if (i.paid_at) return ['green', `Paid on ${fmt(i.paid_at)}.`];
+  if (!i.po_id) return ['red', `No valid PO. Waiting on ${c.name}.`];
+  if (i.portal_status === 'rejected') return ['red', `Rejected in ${portal}: ${rejectionReason(i) ?? 'see Slack'}.`];
+  if (i.portal_status === 'awaiting_entry') {
+    const enter = task(`${i.id}:enter`), d = enter ? days(enter.created, V.today) : 0;
+    return task(`${i.id}:unconfirmed`) ? ['red', `Not confirmed in ${portal} after ${plural(d, 'day')}.`] : ['blue', `Waiting for finance to enter it in ${portal}.`];
+  }
+  const late = days(i.due, V.today);
+  if (late > 0) return ['red', `Overdue by ${plural(late, 'day')}.`];
+  return ['blue', late === 0 ? `In ${portal}. Due today.` : `In ${portal}. Due ${fmt(i.due)}.`];
+}
+
+function badge(tasks) {
+  if (tasks.some(t => PROBLEM_KINDS.includes(t.kind))) return `<span class="badge red">Problem</span>`;
+  if (tasks.some(t => CUSTOMER_KINDS.includes(t.kind))) return `<span class="badge blue">Needs approval</span>`;
+  if (tasks.length) return `<span class="badge">To do</span>`;
+  return '';
+}
+
+function renderInvoices() {
+  if (!V.invoices.length && !V.pos.length) {
+    $('p-invoices').innerHTML = `<div class="empty"><b>Nothing to track yet</b>Use the demo controls on the left to issue a PO or create an invoice, or load the example.</div>`;
+    return;
+  }
+  $('p-invoices').innerHTML = V.customers.map(c => {
+    const pos = V.pos.filter(p => p.customer_id === c.id), invs = V.invoices.filter(i => i.customer_id === c.id);
+    if (!pos.length && !invs.length) return '';
+    return `<div class="cust">
+      <div class="cust-head"><span class="cust-name">${esc(c.name)}</span><span class="muted">${portalName(c)}</span></div>
+      <div class="pos">${pos.length ? pos.map(p => `<div class="po-line ${isNew('p' + p.id)}"><span><span class="mono">${esc(p.id)}</span> · ${gbp(p.remaining)} of ${gbp(p.amount)} left · ends ${fmtFull(p.end_date)}</span>${badge(openTasks(t => t.po_id === p.id && !t.invoice_id))}</div>`).join('') : '<span class="t-red">No PO</span>'}</div>
+      ${invs.slice().reverse().map(i => {
+        const [tone, text] = statusOf(i);
+        return `<div class="inv ${isNew('i' + i.id)} ${i.paid_at ? 'paid' : ''}" onclick="openInvoice(${q(i.id)})">
+          <span class="dot ${tone}"></span>
+          <div class="title"><span class="mono">${esc(i.number)}</span> · <span class="num">${gbp(i.amount)}</span></div>
+          <div>${badge(openTasks(t => t.invoice_id === i.id))}</div>
+          <div class="status t-${tone}">${esc(text)}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+}
+
+function renderCustomers() {
+  $('p-customers').innerHTML = `<div class="custs">
+    <div class="note">The system only reads emails from these portal addresses. Each is recorded when the account is set up.</div>
+    <table>
+      <tr><th>Customer</th><th>Portal</th><th>Portal email address</th><th>Billing contact</th><th>Account owner</th></tr>
+      ${V.customers.map(c => `<tr>
+        <td style="font-weight:500">${esc(c.name)}</td><td>${portalName(c)}</td>
+        <td class="mono">${c.portal_senders.map(esc).join('<br>')}</td>
+        <td class="mono">${esc(c.billing_contact)}</td><td>${esc(ownerName(c))}</td></tr>`).join('')}
+    </table></div>`;
+}
+
+// ---------- Rendering: Slack and email ----------
+const NOTE = {
+  paid: 'Closed: invoice paid', confirmed: 'Closed: the portal confirmed it', rejected: 'Closed: the portal rejected it',
+  matched: 'Closed: the PO arrived and the invoice was matched', marked_done: 'Marked done',
+  not_needed: 'Closed without sending: re-checked and no longer needed', dismissed: 'Dismissed',
+};
+
+function renderSlack() {
+  if (!V.tasks.length) { $('slack').innerHTML = `<div class="empty">Getting Paid posts here when someone needs to act.<br>Nothing reaches a customer until it's approved here.</div>`; return; }
+  let last = null;
+  $('slack').innerHTML = V.tasks.map(t => {
+    const sep = t.created !== last ? `<div class="day-sep">${fmtDay(t.created)}</div>` : '';
+    last = t.created;
+    const open = t.state === 'open', toCustomer = CUSTOMER_KINDS.includes(t.kind), problem = PROBLEM_KINDS.includes(t.kind);
+    const tone = !open ? '' : problem ? 'red' : toCustomer ? 'blue' : '';
+    const label = toCustomer ? (open ? `${draftLabel(t)} · needs approval` : draftLabel(t)) : problem ? 'Problem' : 'To do';
+    const invBtn = t.invoice_id ? `<button class="btn sm ghost" onclick="openInvoice(${q(t.invoice_id)})">Open ${esc(t.invoice_id)}</button>` : '';
+    const mail = t.email_id && V.emails.find(e => e.message_id === t.email_id);
+    const mailBtn = mail && !t.invoice_id ? `<button class="btn sm ghost" onclick="openEmail(${mail.id})">Open email</button>` : '';
+    let body;
+    if (toCustomer && open) {
+      body = `<div class="quote"><div class="to">To ${esc(t.email.to)} · ${esc(t.email.subject)}</div>${esc(t.email.body)}</div>
+        <div class="actions"><button class="btn sm primary" onclick="api('approve', {task_id: ${q(t.id)}})">Approve and send</button><button class="btn sm" onclick="api('dismiss', {task_id: ${q(t.id)}})">Dismiss</button>${invBtn}</div>`;
+    } else if (t.state === 'approved') {
+      const show = seen.has('show' + t.id);
+      body = `<div class="resolved t-green">✓ Sent to ${esc(t.email.to)} on ${fmt(t.sent_on)} · <button class="link" onclick="toggleSent(${q(t.id)})">${show ? 'hide' : 'show'} email</button></div>
+        ${show ? `<div class="quote"><div class="to">${esc(t.email.subject)}</div>${esc(t.email.body)}</div>` : ''}`;
+    } else if (open && problem) {
+      body = `<div class="actions"><button class="btn sm" onclick="api('approve', {task_id: ${q(t.id)}})">Mark done</button>${invBtn}${mailBtn}</div>`;
+    } else if (open) {
+      body = `<div class="actions">${invBtn}</div>`;
+    } else {
+      body = `<div class="resolved">✓ ${NOTE[t.note] ?? esc(t.note)}</div>`;
+    }
+    return `${sep}<div class="msg ${open ? tone : 'closed'} ${isNew('t' + t.id + t.state)}">
+      <div class="avatar">GP</div>
+      <div><div class="who">Getting Paid <span class="badge ${tone}">${label}</span></div>
+      <div class="text">${refs(t.message)}</div>${body}</div>
+    </div>`;
+  }).join('');
+}
+function toggleSent(id) { const k = 'show' + id; seen.has(k) ? seen.delete(k) : seen.add(k); renderSlack(); }
+
+const LABEL = { read: ['green', 'Getting Paid: read'], flagged: ['red', "Getting Paid: couldn't read"], ignored: ['', 'Getting Paid: ignored'] };
+
+function mailItems() {
+  const inbound = V.emails.map(e => ({ key: 'e' + e.id, at: e.occurred_at, day: e.day, html: `
+    <div class="mail ${isNew('e' + e.id)}" onclick="openEmail(${e.id})">
+      <span class="from mono">${esc(e.from || '(no sender)')}</span><span class="when">${fmt(e.day)}</span>
+      <span class="subj">${esc(e.subject || '(no subject)')}</span><span class="badge ${LABEL[e.outcome][0]}">${LABEL[e.outcome][1]}</span>
+    </div>` }));
+  const approvedAt = id => V.events.find(e => e.kind === 'task_approved' && e.outcome === 'sent' && e.payload.task_id === id)?.occurred_at ?? '';
+  const outbound = V.sent.map(m => { const t = task(m.task_id); return { key: 's' + m.task_id, at: approvedAt(m.task_id), day: t.sent_on, html: `
+    <div class="mail out ${isNew('s' + m.task_id)}" onclick="openSent(${q(m.task_id)})">
+      <span class="from mono">${esc(m.to)}</span><span class="when">${fmt(t.sent_on)}</span>
+      <span class="subj">${esc(m.subject)}</span><span class="badge">Sent after approval</span>
+    </div>` }; });
+  return [...inbound, ...outbound].sort((a, b) => new Date(b.at) - new Date(a.at));
+}
+
+function renderEmails() {
+  const items = mailItems();
+  $('inbox').innerHTML = items.length ? items.map(m => m.html).join('') : `<div class="empty">No emails yet.</div>`;
+}
+
+// ---------- Rendering: demo controls ----------
+function renderInputs() {
+  const fc = $('fCust').value || 'cus_acme';
+  $('fCust').innerHTML = V.customers.map(c => `<option value="${esc(c.id)}" ${c.id === fc ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  const custPos = V.pos.filter(p => p.customer_id === fc);
+  $('fPoHint').innerHTML = custPos.length
+    ? `${esc(cust(fc).name)}'s POs: ${custPos.map(p => `<button class="link mono" onclick="$('fPo').value=${q(p.id)}">${esc(p.id)}</button>`).join(', ')}. Leave blank or change it to test.`
+    : `${esc(cust(fc).name)} has no PO yet.`;
+
+  const toEnter = V.invoices.filter(i => i.po_id && !i.paid_at && i.portal_status !== 'entered');
+  $('toEnter').innerHTML = toEnter.length ? toEnter.map(i => { const c = cust(i.customer_id); return `<div class="item">
+    <div class="grow"><span class="mono">${esc(i.number)}</span> <span class="muted num">· ${esc(c.name)} · ${gbp(i.amount)}</span></div>
+    <button class="btn sm" onclick="api('enter', {invoice_id: ${q(i.id)}}, READING)">${i.portal_status === 'rejected' ? 'Resubmit in' : 'Enter in'} ${portalName(c)}</button></div>`; }).join('') : `<div class="none">Nothing to enter.</div>`;
+
+  $('custSeg').innerHTML = V.customers.map(c => `<button class="${c.id === custSel ? 'active' : ''}" onclick="custSel=${q(c.id)};render()">${esc(c.name.split(' ')[0])}</button>`).join('');
+  const sel = cust(custSel);
+  const inPortal = V.invoices.filter(i => i.customer_id === custSel && i.portal_status === 'entered' && !i.paid_at);
+  const reason = $('reason')?.value ?? '';
+  $('inPortal').innerHTML = inPortal.length ? `
+    <div class="field"><label>Reason, if rejecting</label><input class="input" id="reason" placeholder="Tax code missing" value="${esc(reason)}"></div>
+    ${inPortal.map(i => `<div class="item"><div class="grow"><span class="mono">${esc(i.number)}</span> <span class="muted num">· ${gbp(i.amount)} · due ${fmt(i.due)}</span></div>
+      <button class="btn sm" onclick="api('reject', {invoice_id: ${q(i.id)}, reason: $('reason').value}, READING)">Reject</button>
+      <button class="btn sm primary" onclick="api('pay', {invoice_id: ${q(i.id)}})">Pay</button></div>`).join('')}`
+    : `<div class="none">No invoices entered in ${esc(sel.name)}'s ${portalName(sel)} yet.</div>`;
+  if (document.activeElement !== $('portalFrom')) $('portalFrom').value = sel.sends_from;
+
+  const chosen = $('cEnd').value || 'eoy';
+  $('cEnd').innerHTML = [['14', '2 weeks'], ['30', '1 month'], ['60', '2 months'], ['90', '3 months'], ['eoy', `31 Dec (${toYearEnd()} days)`]]
+    .map(([v, l]) => `<option value="${v}" ${v === chosen ? 'selected' : ''}>${l}</option>`).join('');
+}
+
+function render() {
+  $('date').textContent = fmtDay(V.today);
+  $('today').textContent = fmtDay(V.today);
+  $('channel').textContent = V.settings.slack_channel;
+  $('mailbox').textContent = V.settings.finance_address;
+  renderInputs(); renderInvoices(); renderEmails(); renderCustomers(); renderSlack();
+  const fresh = V.tasks.some(t => !seen.has('t' + t.id + t.state));
+  if (fresh) $('slack').scrollTop = 1e6;
+  V.pos.forEach(p => seen.add('p' + p.id));
+  V.invoices.forEach(i => seen.add('i' + i.id));
+  V.emails.forEach(e => seen.add('e' + e.id));
+  V.sent.forEach(m => seen.add('s' + m.task_id));
+  V.tasks.forEach(t => seen.add('t' + t.id + t.state));
+}
+
+// ---------- Controls ----------
+const amount = id => +$(id).value.replace(/[^\d.]/g, '');
+
+function createInvoice() {
+  if (!amount('fAmt')) return toast('Enter an amount.');
+  api('create_invoice', { customer_id: $('fCust').value, amount: amount('fAmt'), due_days: +$('fDue').value, po_number: $('fPo').value });
+}
+const toYearEnd = () => days(V.today, `${V.today.slice(0, 4)}-12-31`);
+function issuePO() {
+  if (!amount('cAmt')) return toast('Enter an amount.');
+  const end = $('cEnd').value === 'eoy' ? toYearEnd() : +$('cEnd').value;
+  api('issue_po', { customer_id: custSel, amount: amount('cAmt'), end_days: end }, READING);
+}
+function sendEmail() { api('send_email', { sender: $('eFrom').value, subject: $('eSubj').value, body: $('eBody').value }, READING); }
+
+// ---------- Detail sheets (product) ----------
+function openSheet(html) { $('sheet').innerHTML = html; $('overlay').classList.add('open'); }
+function closeSheet() { $('overlay').classList.remove('open'); }
+document.addEventListener('keydown', e => e.key === 'Escape' && closeSheet());
+const sheetHead = (title, sub) => `<div class="sheet-head"><div><h2>${title}</h2><div>${sub}</div></div><button class="btn sm ghost x" onclick="closeSheet()">Close</button></div>`;
+
+function history(i) {
+  const c = cust(i.customer_id), portal = portalName(c), rows = [];
+  for (const e of V.events.filter(e => e.refs.includes(i.id))) {
+    const p = e.payload;
+    if (e.kind === 'invoice_created') rows.push([e.day, `Created in Stripe ${p.po_number ? 'citing ' + esc(p.po_number) : 'with no PO number'}` +
+      (e.outcome === 'matched' ? `; matched to ${esc(p.po_number)}` : '; no valid PO')]);
+    else if (e.kind === 'invoice_paid') rows.push([e.day, 'Paid; Stripe recorded the payment']);
+    else if (e.kind === 'email_received' && e.parsed?.kind === 'po_created') rows.push([e.day, `${esc(e.parsed.po_number)} arrived by email; matched to it`]);
+    else if (e.parsed?.kind === 'invoice_entered') rows.push([e.day, `${portal} confirmed it was entered`]);
+    else if (e.parsed?.kind === 'invoice_rejected') rows.push([e.day, `Rejected in ${portal}: ${esc(e.parsed.rejection_reason)}`]);
+  }
+  for (const t of V.tasks.filter(t => t.invoice_id === i.id)) {
+    const what = CUSTOMER_KINDS.includes(t.kind) ? `${draftLabel(t)} drafted for approval` :
+      { enter: `Finance asked to enter it in ${portal}`, no_po: 'Flagged: no valid PO', unconfirmed: `Flagged: not confirmed in ${portal}`, rejected: 'Rejection posted to Slack' }[t.kind] ?? t.kind;
+    rows.push([t.created, what]);
+    if (t.state === 'approved') rows.push([t.sent_on, `${draftLabel(t)} sent to ${esc(t.email.to)}`]);
+    if (t.state === 'dismissed') rows.push([t.created, `${CUSTOMER_KINDS.includes(t.kind) ? draftLabel(t) : 'Alert'} dismissed`]);
+  }
+  return rows.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+}
+
+function openInvoice(id) {
+  const i = inv(id), c = cust(i.customer_id), p = po(i.po_id), [tone, text] = statusOf(i);
+  const portal = { awaiting_entry: 'Not entered yet', entered: 'Entered', rejected: 'Rejected' }[i.portal_status];
+  openSheet(`${sheetHead(`<span class="mono" style="font-size:16px">${esc(i.number)}</span> · ${gbp(i.amount)}`, `<span class="muted">${esc(c.name)} · </span><span class="t-${tone}">${esc(text)}</span>`)}
+    <div class="sheet-body">
+      <h4>Details</h4>
+      <dl class="kv">
+        <dt>Issued</dt><dd>${fmtFull(i.issued)}</dd>
+        <dt>Due</dt><dd>${fmtFull(i.due)}</dd>
+        <dt>${portalName(c)}</dt><dd>${portal}</dd>
+        <dt>PO</dt><dd>${p ? `<span class="mono">${esc(p.id)}</span> · ${gbp(p.remaining)} left · ends ${fmtFull(p.end_date)}` : (i.po_number ? `<span class="mono">${esc(i.po_number)}</span> cited, not valid` : 'None')}</dd>
+        <dt>Stripe</dt><dd class="mono">${esc(i.stripe_id)}</dd>
+        <dt>Billing contact</dt><dd class="mono">${esc(c.billing_contact)}</dd>
+        <dt>Account owner</dt><dd>${esc(ownerName(c))}</dd>
+      </dl>
+      <h4>History</h4>
+      <div class="log">${history(i).map(([d, t]) => `<div class="d">${fmt(d)}</div><div>${t}</div>`).join('')}</div>
+    </div>`);
+}
+
+function openEmail(id) {
+  const e = V.emails.find(x => x.id === id);
+  const verdict = e.outcome === 'flagged' ? "Couldn't be read cleanly. Posted to Slack for a person."
+    : e.outcome === 'ignored' ? (e.parsed ? 'Read: not about a PO or an invoice. Ignored.' : 'Ignored: not a stored portal address.')
+    : 'Read and applied to the records.';
+  const tone = LABEL[e.outcome][0];
+  const fields = e.parsed ? Object.entries(e.parsed) : null;
+  openSheet(`${sheetHead(esc(e.subject || '(no subject)'), `<span class="${tone ? 't-' + tone : 'muted'}">${verdict}</span>`)}
+    <div class="sheet-body">
+      ${fields ? `<h4>What the parser read</h4><dl class="kv mono">${fields.map(([k, v]) => `<dt>${k}</dt><dd>${v == null ? '<span class="faint">null</span>' : esc(v)}</dd>`).join('')}</dl>`
+               : `<h4>Not read</h4><div class="muted">The sender isn't a stored portal address, so the email never reaches the parser.</div>`}
+      <h4>Email</h4>
+      <div class="raw mono">From: ${esc(e.from)}\nDate: ${fmtFull(e.day)}\nSubject: ${esc(e.subject)}\n\n${esc(e.body)}</div>
+    </div>`);
+}
+
+function openSent(taskId) {
+  const m = V.sent.find(x => x.task_id === taskId), t = task(taskId);
+  openSheet(`${sheetHead(esc(m.subject), `<span class="t-green">Sent after approval in Slack on ${fmtFull(t.sent_on)}.</span>`)}
+    <div class="sheet-body">
+      <h4>Email</h4>
+      <div class="raw mono">From: ${esc(V.settings.finance_address)}\nTo: ${esc(m.to)}\nSubject: ${esc(m.subject)}\n\n${esc(m.body)}</div>
+    </div>`);
+}
+
+// ---------- Wiring ----------
+$('fCust').onchange = () => { const p = V.pos.filter(x => x.customer_id === $('fCust').value).at(-1); $('fPo').value = p ? p.id : ''; render(); };
+$('portalFrom').onchange = e => api('set_sends_from', { customer_id: custSel, sender: e.target.value })
+  .then(() => toast(`${esc(cust(custSel).name)}'s portal now sends from ${esc(cust(custSel).sends_from)}.`));
+
+const presets = [
+  ['Customer reply (ignored)', 'jane.doe@acme.example', 'Re: Invoice INV-0001', 'Thanks, we have it. Should be paid on the next run.\n\nJane'],
+  ['New PO from an unknown address (ignored)', 'procurement@acme-group.example', 'New PO for CoLoop', 'Please find PO-4600 for £30,000, valid until 30 Jun 2027.'],
+  ['Garbled portal email (flagged)', 'no-reply@acme.coupahost.com', 'Notification', 'Ã¢â‚¬Å“Docu?ent 99120 Ã‚Â§ st@tus ch�nged Ã¢â‚¬Â\n\nref:: ######## =20=20 [object Object] NaN\n��� PO-?? INV-?? �'],
+  ['Portal notice (read, ignored)', 'no-reply@acme.coupahost.com', 'Coupa Supplier Portal: scheduled maintenance', 'The Coupa Supplier Portal will be unavailable on Saturday from 02:00 to 06:00 GMT. No action is needed.'],
+  ['Portal email: PO issued', 'no-reply@acme.coupahost.com', 'Acme Corp Purchase Order #PO-5000', 'Acme Corp has sent you a new Purchase Order.\n\nPO Number: PO-5000\nTotal: 40,000.00 GBP\nValid until: 31/03/2027'],
+  ['Blank', '', '', ''],
+];
+$('preset').innerHTML = presets.map((p, i) => `<option value="${i}">${esc(p[0])}</option>`).join('');
+$('preset').onchange = () => { const p = presets[$('preset').value]; $('eFrom').value = p[1]; $('eSubj').value = p[2]; $('eBody').value = p[3]; };
+$('preset').onchange();
+
+document.querySelectorAll('.tabs').forEach(g => g.querySelectorAll('.tab').forEach(tab => tab.onclick = () => {
+  g.querySelectorAll('.tab').forEach(t => { t.classList.remove('active'); $(t.dataset.pane).classList.remove('active'); });
+  tab.classList.add('active'); $(tab.dataset.pane).classList.add('active');
+}));
+
+let toastTimer;
+function toast(html, error = false, sticky = false) {
+  const t = $('toast');
+  t.innerHTML = `<span class="k">Demo · ${sticky ? 'working' : 'what just happened'}</span>${html}`;
+  t.classList.toggle('error', error); t.classList.add('show');
+  clearTimeout(toastTimer);
+  if (!sticky) toastTimer = setTimeout(hideToast, 3000 + 1200 * html.split('<br>').length);
+}
+function hideToast() { $('toast').classList.remove('show'); }
+
+fetch('/api/state').then(r => r.json()).then(data => {
+  V = data; render();
+  V.tasks.forEach(t => seen.add('t' + t.id + t.state));
+  if (location.hash === '#example') api('example', {}, 'Replaying the start of the Acme story. Two emails go through OpenAI.');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "cus_acme",
+    "name": "Acme Corp",
+    "portal": "coupa",
+    "portal_senders": [
+      "no-reply@acme.coupahost.com"
+    ],
+    "billing_contact": "ap@acme.example",
+    "owner": "Sam Lee <sam.lee@coloop.example>"
+  },
+  {
+    "id": "cus_beta",
+    "name": "Beta Ltd",
+    "portal": "ariba",
+    "portal_senders": [
+      "ordersender@ansmtp.ariba.com"
+    ],
+    "billing_contact": "payables@beta.example",
+    "owner": "Priya Shah <priya.shah@coloop.example>"
+  },
+  {
+    "id": "cus_gamma",
+    "name": "Gamma Health",
+    "portal": "coupa",
+    "portal_senders": [
+      "no-reply@gamma.coupahost.com"
+    ],
+    "billing_contact": "ap@gamma.example",
+    "owner": "Tom Reid <tom.reid@coloop.example>"
+  }
+]
