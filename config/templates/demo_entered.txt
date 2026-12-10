@@ -1,0 +1,7 @@
+Subject: Invoice {invoice_number} submitted to {customer}
+
+Your invoice {invoice_number} has been submitted to {customer}.
+
+PO Number: {po_number}
+Invoice total: GBP {amount}
+Status: Pending Approval

@@ -1,5 +1,6 @@
 """Loads settings and templates from config/."""
 
+import tomllib
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -17,12 +18,27 @@ class Settings(BaseModel):
     finance_address: str
     timezone: str
     currency_symbol: str
+    portal_names: dict[str, str]
 
 
 class Config(BaseModel):
     settings: Settings
-    templates: dict[str, str]
+    templates: dict[str, str]  # file stem -> text
 
 
 def load_config(root: Path = ROOT) -> Config:
-    raise NotImplementedError
+    raw = tomllib.loads((root / "settings.toml").read_text())
+    settings = Settings(
+        chaser_days=raw["days"]["chasers"],
+        renewal_days=raw["days"]["renewals"],
+        confirm_days=raw["days"]["confirmation"],
+        confidence_threshold=raw["parser"]["confidence_threshold"],
+        openai_model=raw["parser"]["model"],
+        slack_channel=raw["slack"]["channel"],
+        finance_address=raw["email"]["finance_address"],
+        timezone=raw["locale"]["timezone"],
+        currency_symbol=raw["locale"]["currency_symbol"],
+        portal_names=raw["portals"],
+    )
+    templates = {p.stem: p.read_text().strip() for p in sorted((root / "templates").glob("*.txt"))}
+    return Config(settings=settings, templates=templates)

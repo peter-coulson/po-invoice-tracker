@@ -1,0 +1,1 @@
+{invoice_number} ({amount}, {customer}) cites {po_number}, which ended on {po_end}. Ask {customer} for a new PO.

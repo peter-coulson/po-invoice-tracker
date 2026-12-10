@@ -1,0 +1,9 @@
+Subject: {po_number}: please top up
+
+Hi {customer} team,
+
+{po_number} has {po_remaining} left, which won't cover our next invoice of about {amount}. Could you increase it, or issue a new PO?
+
+Thanks,
+CoLoop Finance
+{finance_address}

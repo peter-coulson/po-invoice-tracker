@@ -1,0 +1,24 @@
+# All numbers and names the rules use. Day counts are calendar days, UK time.
+
+[days]
+chasers = [1, 7, 14]      # after the due date; the last goes to the account owner
+renewals = [60, 30, 7]    # before a PO ends
+confirmation = 3          # after the "enter it in the portal" prompt
+
+[parser]
+model = "gpt-5-mini"
+confidence_threshold = 0.8
+
+[slack]
+channel = "#finance-ops"
+
+[email]
+finance_address = "finance@coloop.example"
+
+[locale]
+timezone = "Europe/London"
+currency_symbol = "£"
+
+[portals]
+coupa = "Coupa"
+ariba = "SAP Ariba"

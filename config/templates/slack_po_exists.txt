@@ -1,0 +1,1 @@
+An email from {customer}'s portal is about {po_number}, which is already recorded. It may change the PO: "{subject}". Read it by hand.

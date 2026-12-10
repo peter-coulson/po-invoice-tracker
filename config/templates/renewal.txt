@@ -1,0 +1,9 @@
+Subject: {po_number} ends on {po_end}
+
+Hi {customer} team,
+
+{po_number} ends on {po_end}. Could you issue a new PO so we can keep invoicing without a gap?
+
+Thanks,
+CoLoop Finance
+{finance_address}

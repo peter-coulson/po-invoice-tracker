@@ -1,0 +1,1 @@
+{portal} has not confirmed {invoice_number} ({amount}, {customer}) {confirm_days} days after the prompt to enter it. Check the portal.

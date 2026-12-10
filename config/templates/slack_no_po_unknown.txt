@@ -1,0 +1,1 @@
+{invoice_number} ({amount}, {customer}) cites {po_number}, which is not a {customer} PO we have. Check the number, or ask {customer} for the PO.

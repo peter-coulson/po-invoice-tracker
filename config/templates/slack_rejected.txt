@@ -1,0 +1,1 @@
+{portal} rejected {invoice_number} ({amount}, {customer}): "{reason}". Fix it and enter it again.

@@ -1,0 +1,1 @@
+{po_number} ({customer}) has {po_remaining} left, less than the last invoice of {amount}. Ask for a top-up.

@@ -1,0 +1,9 @@
+Subject: {customer} Purchase Order {po_number} issued
+
+{customer} has issued Purchase Order {po_number} to CoLoop Ltd.
+
+PO Number: {po_number}
+Total: GBP {amount}
+Valid until: {po_end}
+
+Log in to {portal} to view this order.

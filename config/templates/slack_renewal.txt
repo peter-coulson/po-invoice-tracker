@@ -1,0 +1,1 @@
+{po_number} ({customer}) ends on {po_end}. Ask for a new PO.

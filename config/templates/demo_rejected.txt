@@ -1,0 +1,7 @@
+Subject: Invoice {invoice_number} rejected by {customer}
+
+{customer} rejected your invoice {invoice_number} against {po_number}.
+
+Reason: {reason}
+
+Please correct the invoice and resubmit it in {portal}.

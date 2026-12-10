@@ -1,0 +1,1 @@
+{invoice_number} ({amount}, {customer}) has no PO number. Ask {customer} for a PO.

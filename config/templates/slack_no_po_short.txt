@@ -1,0 +1,1 @@
+{invoice_number} ({amount}, {customer}) cites {po_number}, which only has {po_remaining} left. Ask {customer} to top it up or issue a new PO.

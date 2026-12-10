@@ -1,0 +1,1 @@
+Enter {invoice_number} ({amount}, {customer}) in {portal} against {po_number}. This closes when {portal} confirms it.

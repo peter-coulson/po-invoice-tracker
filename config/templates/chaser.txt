@@ -1,0 +1,9 @@
+Subject: Invoice {invoice_number} is overdue
+
+Hi {customer} team,
+
+Invoice {invoice_number} for {amount}, against {po_number}, was due on {due}. Could you let us know when it will be paid?
+
+Thanks,
+CoLoop Finance
+{finance_address}

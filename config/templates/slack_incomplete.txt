@@ -1,0 +1,1 @@
+A PO email from {customer}'s portal is missing the PO number, amount or end date: "{subject}". Read it by hand.
