@@ -1,0 +1,12 @@
+{
+  "source": "email",
+  "kind": "email_received",
+  "occurred_at": "2027-01-18T09:30:00+00:00",
+  "payload": {
+    "message_id": "inv-0002.sent.2@ansmtp.ariba.com",
+    "from": "ordersender@ansmtp.ariba.com",
+    "subject": "Invoice INV-0002 sent to Beta Ltd",
+    "body": "Your invoice has been sent to Beta Ltd.\n\nInvoice Number: INV-0002\nPurchase Order: PO-7781\nInvoice Amount: \u00a38,000.00 GBP\nStatus: Sent\n\nBeta Ltd will review it under their approval process."
+  },
+  "raw_ref": "inv-0002.sent.2@ansmtp.ariba.com"
+}

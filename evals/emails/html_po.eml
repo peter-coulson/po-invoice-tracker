@@ -1,0 +1,26 @@
+From: Coupa <no-reply@gamma.coupahost.com>
+To: finance@coloop.example
+Subject: Gamma Health Purchase Order #PO-6001
+Date: Mon, 01 Feb 2027 09:00:00 +0000
+Message-ID: <html_po@eval.example>
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><head><style>
+td{font-family:Arial;padding:4px} .hdr{background:#003366;color:#fff}</style>=
+</head>
+<body><div style=3D"max-width:600px"><img src=3D"https://example.invalid/logo=
+.png" alt=3D"Coupa">
+<table class=3D"hdr"><tr><td>Gamma Health has sent you a new Purchase Order</=
+td></tr></table>
+<table border=3D"0" cellpadding=3D"0">
+<tr><td><b>PO Number</b></td><td>PO-6001</td></tr>
+<tr><td><b>Supplier</b></td><td>CoLoop Ltd</td></tr>
+<tr><td><b>Total</b></td><td>&pound;18,000.00&nbsp;GBP</td></tr>
+<tr><td><b>Valid Until</b></td><td>15 Aug 2027</td></tr>
+</table>
+<p style=3D"font-size:10px;color:#999">You are receiving this email because y=
+ou are a supplier on the Coupa Supplier Portal.
+<a href=3D"https://example.invalid/unsubscribe">Manage notifications</a></p><=
+/div></body></html>

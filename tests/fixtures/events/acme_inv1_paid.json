@@ -1,0 +1,10 @@
+{
+  "source": "stripe",
+  "kind": "invoice_paid",
+  "occurred_at": "2027-02-03T14:00:00+00:00",
+  "payload": {
+    "stripe_id": "in_acme0001",
+    "paid_at": "2027-02-03T14:00:00+00:00"
+  },
+  "raw_ref": "evt_inv0001_paid"
+}

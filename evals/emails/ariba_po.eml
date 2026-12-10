@@ -1,0 +1,17 @@
+From: SAP Business Network <ordersender@ansmtp.ariba.com>
+To: finance@coloop.example
+Subject: Beta Ltd sent a new Purchase Order 4500098812
+Date: Mon, 01 Feb 2027 09:00:00 +0000
+Message-ID: <ariba_po@eval.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+
+Beta Ltd sent you a new purchase order through SAP Business Network.
+
+Purchase Order: 4500098812
+Amount: £64,800.00 GBP
+Payment terms: Net 45
+Order end date: 31 March 2028
+
+To process this order, log in to your SAP Business Network account.

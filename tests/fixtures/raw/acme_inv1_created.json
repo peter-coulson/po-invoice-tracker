@@ -1,0 +1,22 @@
+{
+  "id": "evt_inv0001_created",
+  "object": "event",
+  "type": "invoice.created",
+  "created": 1799056800,
+  "data": {
+    "object": {
+      "id": "in_acme0001",
+      "object": "invoice",
+      "number": "INV-0001",
+      "customer": "cus_acme",
+      "amount_due": 2000000,
+      "currency": "gbp",
+      "created": 1799056800,
+      "due_date": 1800273600,
+      "status": "open",
+      "metadata": {
+        "po_number": "PO-4471"
+      }
+    }
+  }
+}

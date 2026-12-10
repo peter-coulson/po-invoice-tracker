@@ -1,0 +1,12 @@
+{
+  "source": "email",
+  "kind": "email_received",
+  "occurred_at": "2027-01-20T16:05:00+00:00",
+  "payload": {
+    "message_id": "CAJ7x9reply0120@mail.acme.example",
+    "from": "jane.doe@acme.example",
+    "subject": "Re: Invoice INV-0001",
+    "body": "Hi,\n\nThanks, this is with our AP team now. It should go out on the next payment run.\n\nJane"
+  },
+  "raw_ref": "CAJ7x9reply0120@mail.acme.example"
+}

@@ -1,0 +1,18 @@
+From: SAP Business Network <ordersender@ansmtp.ariba.com>
+To: finance@coloop.example
+Subject: Invoice INV-0002 has been rejected by Beta Ltd
+Date: Thu, 14 Jan 2027 09:30:00 +0000
+Message-ID: <inv-0002.rejected.1@ansmtp.ariba.com>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+
+Beta Ltd has rejected your invoice.
+
+Invoice Number: INV-0002
+Purchase Order: PO-7781
+Invoice Amount: £8,000.00 GBP
+Status: Rejected
+Reason: Missing VAT number
+
+Please correct the invoice and resubmit it.

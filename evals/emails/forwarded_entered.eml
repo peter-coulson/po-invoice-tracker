@@ -1,0 +1,23 @@
+From: Jamie Fox <jamie@coloop.example>
+To: finance@coloop.example
+Subject: Fwd: Invoice INV-0046 submitted to Acme Corp
+Date: Mon, 01 Feb 2027 09:00:00 +0000
+Message-ID: <forwarded_entered@eval.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+FYI, see below.
+
+---------- Forwarded message ---------
+From: Coupa <no-reply@acme.coupahost.com>
+Date: Mon, 1 Feb 2027 at 08:12
+Subject: Invoice INV-0046 submitted to Acme Corp
+To: <finance@coloop.example>
+
+Your invoice INV-0046 has been submitted to Acme Corp.
+
+Invoice number: INV-0046
+PO Number: PO-5521
+Invoice total: 2,000.00 GBP
+Status: Pending Approval

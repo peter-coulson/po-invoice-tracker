@@ -1,0 +1,20 @@
+From: Coupa <no-reply@acme.coupahost.com>
+To: finance@coloop.example
+Subject: Acme Corp Purchase Order #PO-5521
+Date: Mon, 01 Feb 2027 09:00:00 +0000
+Message-ID: <coupa_po@eval.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+Acme Corp has sent you a new Purchase Order.
+
+PO Number: PO-5521
+Order date: 01/02/2027
+Supplier: CoLoop Ltd
+Total: 25,000.00 GBP
+Valid until: 30/06/2027
+
+Line 1: CoLoop research platform licence, 25,000.00 GBP
+
+Log in to the Coupa Supplier Portal to view and acknowledge this order.

@@ -1,0 +1,17 @@
+From: Coupa <no-reply@acme.coupahost.com>
+To: finance@coloop.example
+Subject: Invoice INV-0001 submitted to Acme Corp
+Date: Tue, 05 Jan 2027 09:30:00 +0000
+Message-ID: <inv-0001.submitted@acme.coupahost.com>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+Your invoice INV-0001 has been submitted to Acme Corp.
+
+Invoice number: INV-0001
+PO Number: PO-4471
+Invoice total: 20,000.00 GBP
+Status: Pending Approval
+
+You will be notified when the status changes.

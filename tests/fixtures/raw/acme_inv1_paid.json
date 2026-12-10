@@ -1,0 +1,20 @@
+{
+  "id": "evt_inv0001_paid",
+  "object": "event",
+  "type": "invoice.paid",
+  "created": 1801663200,
+  "data": {
+    "object": {
+      "id": "in_acme0001",
+      "object": "invoice",
+      "number": "INV-0001",
+      "customer": "cus_acme",
+      "amount_paid": 2000000,
+      "currency": "gbp",
+      "status": "paid",
+      "status_transitions": {
+        "paid_at": 1801663200
+      }
+    }
+  }
+}

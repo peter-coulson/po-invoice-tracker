@@ -1,0 +1,15 @@
+{
+  "source": "stripe",
+  "kind": "invoice_created",
+  "occurred_at": "2027-01-18T11:00:00+00:00",
+  "payload": {
+    "stripe_id": "in_gamma0003",
+    "number": "INV-0003",
+    "customer_id": "cus_gamma",
+    "amount": 1200000,
+    "issued": "2027-01-18",
+    "due": "2027-02-17",
+    "po_number": "PO-3302"
+  },
+  "raw_ref": "evt_inv0003_created"
+}

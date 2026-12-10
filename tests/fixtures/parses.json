@@ -1,0 +1,92 @@
+{
+  "po-4471.20270104@acme.coupahost.com": {
+    "kind": "po_created",
+    "po_number": "PO-4471",
+    "amount": 50000.0,
+    "end_date": "2027-12-31",
+    "invoice_number": null,
+    "rejection_reason": null,
+    "confidence": 0.97
+  },
+  "inv-0001.submitted@acme.coupahost.com": {
+    "kind": "invoice_entered",
+    "po_number": "PO-4471",
+    "amount": 20000.0,
+    "end_date": null,
+    "invoice_number": "INV-0001",
+    "rejection_reason": null,
+    "confidence": 0.96
+  },
+  "po-7781.4471a@ansmtp.ariba.com": {
+    "kind": "po_created",
+    "po_number": "PO-7781",
+    "amount": 40000.0,
+    "end_date": "2027-09-30",
+    "invoice_number": null,
+    "rejection_reason": null,
+    "confidence": 0.97
+  },
+  "inv-0002.rejected.1@ansmtp.ariba.com": {
+    "kind": "invoice_rejected",
+    "po_number": "PO-7781",
+    "amount": 8000.0,
+    "end_date": null,
+    "invoice_number": "INV-0002",
+    "rejection_reason": "Missing VAT number",
+    "confidence": 0.96
+  },
+  "inv-0002.sent.2@ansmtp.ariba.com": {
+    "kind": "invoice_entered",
+    "po_number": "PO-7781",
+    "amount": 8000.0,
+    "end_date": null,
+    "invoice_number": "INV-0002",
+    "rejection_reason": null,
+    "confidence": 0.96
+  },
+  "po-3302.20270118@gamma.coupahost.com": {
+    "kind": "po_created",
+    "po_number": "PO-3302",
+    "amount": 30000.0,
+    "end_date": "2027-04-30",
+    "invoice_number": null,
+    "rejection_reason": null,
+    "confidence": 0.97
+  },
+  "inv-0003.submitted@gamma.coupahost.com": {
+    "kind": "invoice_entered",
+    "po_number": "PO-3302",
+    "amount": 12000.0,
+    "end_date": null,
+    "invoice_number": "INV-0003",
+    "rejection_reason": null,
+    "confidence": 0.96
+  },
+  "inv-0004.submitted@gamma.coupahost.com": {
+    "kind": "invoice_entered",
+    "po_number": "PO-3302",
+    "amount": 12000.0,
+    "end_date": null,
+    "invoice_number": "INV-0004",
+    "rejection_reason": null,
+    "confidence": 0.96
+  },
+  "notif-99120@acme.coupahost.com": {
+    "kind": "other",
+    "po_number": null,
+    "amount": null,
+    "end_date": null,
+    "invoice_number": null,
+    "rejection_reason": null,
+    "confidence": 0.3
+  },
+  "maint-20270123@gamma.coupahost.com": {
+    "kind": "other",
+    "po_number": null,
+    "amount": null,
+    "end_date": null,
+    "invoice_number": null,
+    "rejection_reason": null,
+    "confidence": 0.95
+  }
+}

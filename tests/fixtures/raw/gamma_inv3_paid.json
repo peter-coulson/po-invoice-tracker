@@ -1,0 +1,20 @@
+{
+  "id": "evt_inv0003_paid",
+  "object": "event",
+  "type": "invoice.paid",
+  "created": 1802786400,
+  "data": {
+    "object": {
+      "id": "in_gamma0003",
+      "object": "invoice",
+      "number": "INV-0003",
+      "customer": "cus_gamma",
+      "amount_paid": 1200000,
+      "currency": "gbp",
+      "status": "paid",
+      "status_transitions": {
+        "paid_at": 1802786400
+      }
+    }
+  }
+}

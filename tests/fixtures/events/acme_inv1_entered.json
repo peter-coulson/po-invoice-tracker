@@ -1,0 +1,12 @@
+{
+  "source": "email",
+  "kind": "email_received",
+  "occurred_at": "2027-01-05T09:30:00+00:00",
+  "payload": {
+    "message_id": "inv-0001.submitted@acme.coupahost.com",
+    "from": "no-reply@acme.coupahost.com",
+    "subject": "Invoice INV-0001 submitted to Acme Corp",
+    "body": "Your invoice INV-0001 has been submitted to Acme Corp.\n\nInvoice number: INV-0001\nPO Number: PO-4471\nInvoice total: 20,000.00 GBP\nStatus: Pending Approval\n\nYou will be notified when the status changes."
+  },
+  "raw_ref": "inv-0001.submitted@acme.coupahost.com"
+}

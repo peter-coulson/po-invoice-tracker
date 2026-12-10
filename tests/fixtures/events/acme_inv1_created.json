@@ -1,0 +1,15 @@
+{
+  "source": "stripe",
+  "kind": "invoice_created",
+  "occurred_at": "2027-01-04T10:00:00+00:00",
+  "payload": {
+    "stripe_id": "in_acme0001",
+    "number": "INV-0001",
+    "customer_id": "cus_acme",
+    "amount": 2000000,
+    "issued": "2027-01-04",
+    "due": "2027-01-18",
+    "po_number": "PO-4471"
+  },
+  "raw_ref": "evt_inv0001_created"
+}

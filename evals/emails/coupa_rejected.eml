@@ -1,0 +1,16 @@
+From: Coupa <no-reply@acme.coupahost.com>
+To: finance@coloop.example
+Subject: Invoice INV-0044 was rejected
+Date: Mon, 01 Feb 2027 09:00:00 +0000
+Message-ID: <coupa_rejected@eval.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+Acme Corp rejected invoice INV-0044.
+
+PO Number: PO-5521
+Invoice total: 3,000.00 GBP
+Reason: Tax code missing on line 2
+
+Fix the invoice in the Coupa Supplier Portal and resubmit.

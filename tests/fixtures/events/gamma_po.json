@@ -1,0 +1,12 @@
+{
+  "source": "email",
+  "kind": "email_received",
+  "occurred_at": "2027-01-18T09:45:00+00:00",
+  "payload": {
+    "message_id": "po-3302.20270118@gamma.coupahost.com",
+    "from": "no-reply@gamma.coupahost.com",
+    "subject": "Gamma Health Purchase Order #PO-3302",
+    "body": "Gamma Health has sent you a new Purchase Order.\n\nPO Number: PO-3302\nOrder date: 18/01/2027\nSupplier: CoLoop Ltd\nTotal: 30,000.00 GBP\nValid until: 30/04/2027\n\nLine 1: CoLoop research platform licence, 30,000.00 GBP\n\nLog in to the Coupa Supplier Portal to view and acknowledge this order."
+  },
+  "raw_ref": "po-3302.20270118@gamma.coupahost.com"
+}

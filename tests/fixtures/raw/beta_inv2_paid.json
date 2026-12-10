@@ -1,0 +1,20 @@
+{
+  "id": "evt_inv0002_paid",
+  "object": "event",
+  "type": "invoice.paid",
+  "created": 1802268000,
+  "data": {
+    "object": {
+      "id": "in_beta0002",
+      "object": "invoice",
+      "number": "INV-0002",
+      "customer": "cus_beta",
+      "amount_paid": 800000,
+      "currency": "gbp",
+      "status": "paid",
+      "status_transitions": {
+        "paid_at": 1802268000
+      }
+    }
+  }
+}

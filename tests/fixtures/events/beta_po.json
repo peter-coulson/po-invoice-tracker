@@ -1,0 +1,12 @@
+{
+  "source": "email",
+  "kind": "email_received",
+  "occurred_at": "2027-01-13T09:30:00+00:00",
+  "payload": {
+    "message_id": "po-7781.4471a@ansmtp.ariba.com",
+    "from": "ordersender@ansmtp.ariba.com",
+    "subject": "Beta Ltd sent a new Purchase Order PO-7781",
+    "body": "Beta Ltd sent you a new purchase order through SAP Business Network.\n\nPurchase Order: PO-7781\nAmount: \u00a340,000.00 GBP\nPayment terms: Net 30\nOrder end date: 30 September 2027\n\nTo process this order, log in to your SAP Business Network account."
+  },
+  "raw_ref": "po-7781.4471a@ansmtp.ariba.com"
+}

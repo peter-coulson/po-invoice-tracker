@@ -1,0 +1,12 @@
+{
+  "source": "email",
+  "kind": "email_received",
+  "occurred_at": "2027-01-22T08:00:00+00:00",
+  "payload": {
+    "message_id": "maint-20270123@gamma.coupahost.com",
+    "from": "no-reply@gamma.coupahost.com",
+    "subject": "Coupa Supplier Portal: scheduled maintenance",
+    "body": "The Coupa Supplier Portal will be unavailable on Saturday 23 January 2027 from 02:00 to 06:00 GMT for scheduled maintenance.\n\nNo action is needed.\n\nThe Coupa Team"
+  },
+  "raw_ref": "maint-20270123@gamma.coupahost.com"
+}

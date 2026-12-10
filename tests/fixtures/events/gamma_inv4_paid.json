@@ -1,0 +1,10 @@
+{
+  "source": "stripe",
+  "kind": "invoice_paid",
+  "occurred_at": "2027-03-17T14:00:00+00:00",
+  "payload": {
+    "stripe_id": "in_gamma0004",
+    "paid_at": "2027-03-17T14:00:00+00:00"
+  },
+  "raw_ref": "evt_inv0004_paid"
+}

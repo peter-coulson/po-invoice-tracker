@@ -1,0 +1,12 @@
+{
+  "source": "email",
+  "kind": "email_received",
+  "occurred_at": "2027-02-16T09:30:00+00:00",
+  "payload": {
+    "message_id": "inv-0004.submitted@gamma.coupahost.com",
+    "from": "no-reply@gamma.coupahost.com",
+    "subject": "Invoice INV-0004 submitted to Gamma Health",
+    "body": "Your invoice INV-0004 has been submitted to Gamma Health.\n\nInvoice number: INV-0004\nPO Number: PO-3302\nInvoice total: 12,000.00 GBP\nStatus: Pending Approval\n\nYou will be notified when the status changes."
+  },
+  "raw_ref": "inv-0004.submitted@gamma.coupahost.com"
+}

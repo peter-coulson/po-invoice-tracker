@@ -1,0 +1,17 @@
+From: SAP Business Network <ordersender@ansmtp.ariba.com>
+To: finance@coloop.example
+Subject: Invoice INV-0043 sent to Beta Ltd
+Date: Mon, 01 Feb 2027 09:00:00 +0000
+Message-ID: <ariba_entered@eval.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+
+Your invoice has been sent to Beta Ltd.
+
+Invoice Number: INV-0043
+Purchase Order: 4500098812
+Invoice Amount: £1,200.00 GBP
+Status: Sent
+
+Beta Ltd will review it under their approval process.

@@ -1,0 +1,22 @@
+{
+  "id": "evt_inv0005_created",
+  "object": "event",
+  "type": "invoice.created",
+  "created": 1803895200,
+  "data": {
+    "object": {
+      "id": "in_beta0005",
+      "object": "invoice",
+      "number": "INV-0005",
+      "customer": "cus_beta",
+      "amount_due": 800000,
+      "currency": "gbp",
+      "created": 1803895200,
+      "due_date": 1806490800,
+      "status": "open",
+      "metadata": {
+        "po_number": "PO-7781"
+      }
+    }
+  }
+}

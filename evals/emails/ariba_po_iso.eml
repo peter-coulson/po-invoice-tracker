@@ -1,0 +1,16 @@
+From: SAP Business Network <ordersender@ansmtp.ariba.com>
+To: finance@coloop.example
+Subject: Purchase Order PO-8814
+Date: Mon, 01 Feb 2027 09:00:00 +0000
+Message-ID: <ariba_po_iso@eval.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+Purchase Order PO-8814
+
+Buyer: Delta Insights plc
+Supplier: CoLoop Ltd
+Total: GBP 75000
+Start Date: 2027-02-01
+End Date: 2027-09-30

@@ -1,0 +1,17 @@
+From: SAP Business Network <ordersender@ansmtp.ariba.com>
+To: finance@coloop.example
+Subject: Invoice INV-0045 status: Rejected
+Date: Mon, 01 Feb 2027 09:00:00 +0000
+Message-ID: <ariba_rejected@eval.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+The status of your invoice has changed.
+
+Invoice Number: INV-0045
+Purchase Order: 4500098812
+Status: Rejected
+Comments from Beta Ltd: Invoice date is before the PO start date
+
+Log in to SAP Business Network to view the invoice.

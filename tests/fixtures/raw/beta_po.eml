@@ -1,0 +1,17 @@
+From: SAP Business Network <ordersender@ansmtp.ariba.com>
+To: finance@coloop.example
+Subject: Beta Ltd sent a new Purchase Order PO-7781
+Date: Wed, 13 Jan 2027 09:30:00 +0000
+Message-ID: <po-7781.4471a@ansmtp.ariba.com>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+
+Beta Ltd sent you a new purchase order through SAP Business Network.
+
+Purchase Order: PO-7781
+Amount: £40,000.00 GBP
+Payment terms: Net 30
+Order end date: 30 September 2027
+
+To process this order, log in to your SAP Business Network account.

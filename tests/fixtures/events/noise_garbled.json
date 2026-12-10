@@ -1,0 +1,12 @@
+{
+  "source": "email",
+  "kind": "email_received",
+  "occurred_at": "2027-01-21T03:12:00+00:00",
+  "payload": {
+    "message_id": "notif-99120@acme.coupahost.com",
+    "from": "no-reply@acme.coupahost.com",
+    "subject": "Notification",
+    "body": "\u00c3\u00a2\u00e2\u201a\u00ac\u00c5\u201cDocu?ent 99120 \u00c3\u201a\u00c2\u00a7 st@tus ch\ufffdnged \u00c3\u00a2\u00e2\u201a\u00ac\u00c2\n\nref:: ######## =20=20 [object Object] NaN NaN\n\ufffd\ufffd\ufffd PO-?? INV-?? \ufffd"
+  },
+  "raw_ref": "notif-99120@acme.coupahost.com"
+}

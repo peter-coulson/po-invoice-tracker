@@ -1,0 +1,12 @@
+{
+  "source": "email",
+  "kind": "email_received",
+  "occurred_at": "2027-01-04T09:30:00+00:00",
+  "payload": {
+    "message_id": "po-4471.20270104@acme.coupahost.com",
+    "from": "no-reply@acme.coupahost.com",
+    "subject": "Acme Corp Purchase Order #PO-4471",
+    "body": "Acme Corp has sent you a new Purchase Order.\n\nPO Number: PO-4471\nOrder date: 04/01/2027\nSupplier: CoLoop Ltd\nTotal: 50,000.00 GBP\nValid until: 31/12/2027\n\nLine 1: CoLoop research platform licence, 50,000.00 GBP\n\nLog in to the Coupa Supplier Portal to view and acknowledge this order."
+  },
+  "raw_ref": "po-4471.20270104@acme.coupahost.com"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "evt_inv0003_created",
+  "object": "event",
+  "type": "invoice.created",
+  "created": 1800270000,
+  "data": {
+    "object": {
+      "id": "in_gamma0003",
+      "object": "invoice",
+      "number": "INV-0003",
+      "customer": "cus_gamma",
+      "amount_due": 1200000,
+      "currency": "gbp",
+      "created": 1800270000,
+      "due_date": 1802865600,
+      "status": "open",
+      "metadata": {
+        "po_number": "PO-3302"
+      }
+    }
+  }
+}

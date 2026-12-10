@@ -1,0 +1,12 @@
+{
+  "source": "email",
+  "kind": "email_received",
+  "occurred_at": "2027-01-14T09:30:00+00:00",
+  "payload": {
+    "message_id": "inv-0002.rejected.1@ansmtp.ariba.com",
+    "from": "ordersender@ansmtp.ariba.com",
+    "subject": "Invoice INV-0002 has been rejected by Beta Ltd",
+    "body": "Beta Ltd has rejected your invoice.\n\nInvoice Number: INV-0002\nPurchase Order: PO-7781\nInvoice Amount: \u00a38,000.00 GBP\nStatus: Rejected\nReason: Missing VAT number\n\nPlease correct the invoice and resubmit it."
+  },
+  "raw_ref": "inv-0002.rejected.1@ansmtp.ariba.com"
+}

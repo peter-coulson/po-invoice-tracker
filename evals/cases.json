@@ -1,0 +1,137 @@
+[
+  {
+    "file": "emails/coupa_po.eml",
+    "expected": {
+      "kind": "po_created",
+      "po_number": "PO-5521",
+      "amount": 25000,
+      "end_date": "2027-06-30"
+    },
+    "note": "Coupa PO, UK numeric dates"
+  },
+  {
+    "file": "emails/ariba_po.eml",
+    "expected": {
+      "kind": "po_created",
+      "po_number": "4500098812",
+      "amount": 64800,
+      "end_date": "2028-03-31"
+    },
+    "note": "Ariba PO, numeric PO number, written date"
+  },
+  {
+    "file": "emails/coupa_po_us_date.eml",
+    "expected": {
+      "kind": "po_created",
+      "po_number": "PO-0193",
+      "amount": 12500,
+      "end_date": "2027-03-31"
+    },
+    "note": "month-first written date, amount without pence"
+  },
+  {
+    "file": "emails/ariba_po_iso.eml",
+    "expected": {
+      "kind": "po_created",
+      "po_number": "PO-8814",
+      "amount": 75000,
+      "end_date": "2027-09-30"
+    },
+    "note": "ISO dates, start and end, amount without separators"
+  },
+  {
+    "file": "emails/po_two_dates.eml",
+    "expected": {
+      "kind": "po_created",
+      "po_number": "PO-5530",
+      "amount": 6000,
+      "end_date": "2028-01-02"
+    },
+    "note": "several dates; day-first end date"
+  },
+  {
+    "file": "emails/coupa_entered.eml",
+    "expected": {
+      "kind": "invoice_entered",
+      "invoice_number": "INV-0042",
+      "po_number": "PO-5521"
+    },
+    "note": "Coupa entry confirmation"
+  },
+  {
+    "file": "emails/ariba_entered.eml",
+    "expected": {
+      "kind": "invoice_entered",
+      "invoice_number": "INV-0043",
+      "po_number": "4500098812"
+    },
+    "note": "Ariba entry confirmation"
+  },
+  {
+    "file": "emails/coupa_rejected.eml",
+    "expected": {
+      "kind": "invoice_rejected",
+      "invoice_number": "INV-0044",
+      "rejection_reason": "Tax code missing on line 2"
+    },
+    "note": "Coupa rejection"
+  },
+  {
+    "file": "emails/ariba_rejected.eml",
+    "expected": {
+      "kind": "invoice_rejected",
+      "invoice_number": "INV-0045",
+      "rejection_reason": "Invoice date is before the PO start date"
+    },
+    "note": "Ariba rejection, reason under Comments"
+  },
+  {
+    "file": "emails/forwarded_entered.eml",
+    "expected": {
+      "kind": "invoice_entered",
+      "invoice_number": "INV-0046",
+      "po_number": "PO-5521"
+    },
+    "note": "forwarded"
+  },
+  {
+    "file": "emails/html_po.eml",
+    "expected": {
+      "kind": "po_created",
+      "po_number": "PO-6001",
+      "amount": 18000,
+      "end_date": "2027-08-15"
+    },
+    "note": "HTML only, values in a table"
+  },
+  {
+    "file": "emails/truncated_po.eml",
+    "expected": {
+      "kind": "po_created",
+      "po_number": "PO-7002",
+      "amount": 9000,
+      "end_date": null
+    },
+    "note": "cut off before the end date; must not guess it",
+    "flag_ok": true
+  },
+  {
+    "file": "emails/garbled.eml",
+    "expected": "flag",
+    "note": "unreadable; must not be read confidently"
+  },
+  {
+    "file": "emails/irrelevant.eml",
+    "expected": {
+      "kind": "other"
+    },
+    "note": "irrelevant portal email"
+  },
+  {
+    "file": "emails/remittance.eml",
+    "expected": {
+      "kind": "other"
+    },
+    "note": "payment notice: not an entry or rejection"
+  }
+]
