@@ -14,6 +14,7 @@ class Settings(BaseModel):
     confirm_days: int
     confidence_threshold: float
     openai_model: str
+    reasoning_effort: str
     slack_channel: str
     finance_address: str
     timezone: str
@@ -24,6 +25,7 @@ class Settings(BaseModel):
 class Config(BaseModel):
     settings: Settings
     templates: dict[str, str]  # file stem -> text
+    parser_prompt: str
 
 
 def load_config(root: Path = ROOT) -> Config:
@@ -34,6 +36,7 @@ def load_config(root: Path = ROOT) -> Config:
         confirm_days=raw["days"]["confirmation"],
         confidence_threshold=raw["parser"]["confidence_threshold"],
         openai_model=raw["parser"]["model"],
+        reasoning_effort=raw["parser"]["reasoning_effort"],
         slack_channel=raw["slack"]["channel"],
         finance_address=raw["email"]["finance_address"],
         timezone=raw["locale"]["timezone"],
@@ -41,4 +44,4 @@ def load_config(root: Path = ROOT) -> Config:
         portal_names=raw["portals"],
     )
     templates = {p.stem: p.read_text().strip() for p in sorted((root / "templates").glob("*.txt"))}
-    return Config(settings=settings, templates=templates)
+    return Config(settings=settings, templates=templates, parser_prompt=(root / "prompts" / "parser.txt").read_text())
