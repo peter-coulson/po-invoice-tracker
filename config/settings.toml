@@ -1,8 +1,9 @@
 # All numbers and names the rules use. Day counts are calendar days, UK time.
 
 [days]
-chasers = [1, 7, 14]      # after the due date; the last goes to the account owner
-renewals = [60, 30, 7]    # before a PO ends
+chasers = [-7, 1]         # from the due date; then daily until paid
+chasers_to_owner = 14     # days overdue; from then chasers go to the account owner
+renewals = [60, 30, 14, 7, 3, 1]  # before a PO ends; then daily until a new PO arrives
 confirmation = 3          # after the "enter it in the portal" prompt
 
 [parser]

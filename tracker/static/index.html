@@ -372,8 +372,10 @@ const PROBLEM_KINDS = ['no_po', 'unconfirmed', 'rejected', 'unreadable'];
 function draftLabel(t) {
   if (t.kind === 'chaser') {
     const n = +t.id.split(':').pop();
-    return t.email.to === ownerEmail(cust(t.customer_id)) ? 'Final chaser' : `Chaser ${n}`;
+    if (n < 0) return 'Payment reminder';
+    return t.email.to === ownerEmail(cust(t.customer_id)) ? `Chaser to owner, day ${n}` : `Chaser, day ${n}`;
   }
+  if (t.kind === 'renewal' && +t.id.split(':').pop() < 0) return 'PO ended';
   return { topup: 'PO top-up', renewal: 'PO renewal' }[t.kind];
 }
 const ownerEmail = c => (c.owner.match(/<(.+)>/) || [, c.owner])[1];
@@ -428,7 +430,7 @@ function describe(e) {
       stale: 'Already closed. Nothing sent.',
     }[e.outcome];
   }
-  if (e.kind === 'task_dismissed') return e.outcome === 'dismissed' ? "Dismissed. It won't come back." : 'Already closed.';
+  if (e.kind === 'task_dismissed') return e.outcome === 'dismissed' ? 'Dismissed.' : 'Already closed.';
   return '';
 }
 
@@ -496,7 +498,7 @@ function renderCustomers() {
 const NOTE = {
   paid: 'Closed: invoice paid', confirmed: 'Closed: the portal confirmed it', rejected: 'Closed: the portal rejected it',
   matched: 'Closed: the PO arrived and the invoice was matched', marked_done: 'Marked done',
-  not_needed: 'Closed without sending: re-checked and no longer needed', dismissed: 'Dismissed',
+  not_needed: 'Closed without sending: re-checked and no longer needed', replaced: 'Replaced by the next one', dismissed: 'Dismissed',
 };
 
 function renderSlack() {

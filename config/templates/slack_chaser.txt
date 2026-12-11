@@ -1,1 +1,1 @@
-{invoice_number} ({amount}, {customer}) was due on {due} and is unpaid. Chaser {chaser_number} of {chaser_count}, to {to}.
+{invoice_number} ({amount}, {customer}) was due on {due}. Day {days_late} overdue. Chaser to {to}.

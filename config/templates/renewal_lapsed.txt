@@ -1,0 +1,9 @@
+Subject: {po_number} ended on {po_end}
+
+Hi {customer} team,
+
+{po_number} ended on {po_end}, so we can't invoice against it. Could you issue a new PO?
+
+Thanks,
+CoLoop Finance
+{finance_address}

@@ -1,0 +1,1 @@
+{po_number} ({customer}) ended on {po_end} and has no replacement. Ask for a new PO.

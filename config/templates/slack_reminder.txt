@@ -1,0 +1,1 @@
+{invoice_number} ({amount}, {customer}) is due on {due}. Reminder to {to} to check it's approved.

@@ -1,0 +1,9 @@
+Subject: Invoice {invoice_number} is due on {due}
+
+Hi {customer} team,
+
+Invoice {invoice_number} for {amount}, against {po_number}, is due on {due}. Could you check it's approved for payment?
+
+Thanks,
+CoLoop Finance
+{finance_address}

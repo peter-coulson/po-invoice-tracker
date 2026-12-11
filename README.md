@@ -18,7 +18,7 @@ Clock  ─┘
 - **Events are handled when they arrive.** That covers Stripe invoices and payments, portal emails, and approvals in Slack.
 - **Day-count rules run once a day** in `run_daily(today)`. These are chasers, renewals and missing confirmations.
   - A rule fires when its threshold has passed and its task doesn't exist yet.
-  - Running it twice does nothing extra. A missed day catches up, but only the latest step in a series fires, so a missed week sends one chaser, not two.
+  - Running it twice does nothing extra. A missed day catches up, but only the latest step in a series fires, so a missed week sends one chaser, not seven.
 - **The parser (OpenAI) turns a portal email into fixed fields with a confidence.** Only emails from a customer's stored portal addresses reach it.
   - Low confidence goes to a person, and so does a garbled email.
   - So does a field that doesn't match a record: an unknown invoice, a PO already recorded, or a PO email missing its amount or end date.
@@ -33,11 +33,13 @@ Clock  ─┘
 | No portal confirmation 3 days after the prompt | Slack: check the portal |
 | Portal rejection email | Slack: fix and resubmit, with the reason |
 | PO has less left than the invoice just billed | Draft: top-up request |
-| PO ends within 60, 30 or 7 days | Draft: renewal request |
-| Invoice entered in the portal and unpaid 1, 7, 14 days after due | Draft: chaser; the last goes to the account owner |
+| PO ends within 60, 30, 14, 7, 3 or 1 days | Draft: renewal request |
+| PO has ended with no newer PO | Draft: renewal request, daily until a new PO arrives |
+| Invoice entered in the portal and due in 7 days | Draft: reminder to check it's approved |
+| Invoice entered in the portal and unpaid after due | Draft: chaser, daily from day 1 until paid; from day 14 to the account owner |
 | Payment in Stripe | The invoice's open tasks close |
 
-Drafts go out only when approved in Slack. Approval re-checks the record first: a chaser for an invoice paid since, or a renewal or top-up for a PO since replaced, closes without sending. A dismissed task is never recreated.
+Drafts go out only when approved in Slack. Approval re-checks the record first: a chaser for an invoice paid since, or a renewal or top-up for a PO since replaced, closes without sending. A dismissed task is never recreated, but the next day's chaser or renewal request still comes. Each new one replaces the open one before it, so Slack holds one per invoice or PO.
 
 Chasers only go for invoices the portal has confirmed. An unconfirmed invoice gets the "check the portal" alert instead.
 

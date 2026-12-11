@@ -41,7 +41,6 @@ def context(state: State, cfg, customer: Customer, invoice: Invoice | None = Non
         "owner_first": owner_name.split()[0],
         "finance_address": cfg.settings.finance_address,
         "confirm_days": cfg.settings.confirm_days,
-        "chaser_count": len(cfg.settings.chaser_days),
     }
     if invoice:
         ctx |= {"invoice_number": invoice.number, "amount": money(invoice.amount, cfg), "issued": day(invoice.issued),
@@ -78,6 +77,13 @@ class Run:
         self.state.tasks.append(task)
         self.effects.append(Post(task_id=id))
         return task
+
+    def replace(self, id: str, kind: str, customer: Customer, template: str, ctx: dict, **refs):
+        """Add the next task in a series and close the open one it replaces."""
+        new = self.add(id, kind, customer, template, ctx, **refs)
+        for task in self.state.tasks:
+            if new and task is not new and task.kind == kind and (task.invoice_id, task.po_id) == (new.invoice_id, new.po_id):
+                self.close(task, "replaced")
 
     def close(self, task: Task | None, note: str, state: str = "done"):
         if task is None or task.state != "open":
@@ -266,7 +272,8 @@ HANDLERS = {
 
 def daily(run: Run):
     """A rule fires once its threshold has passed and its task doesn't exist yet. In a
-    series, only the latest passed threshold fires, so a missed week catches up once."""
+    series, only the latest passed threshold fires, so a missed week catches up once.
+    Chasers go daily once an invoice is overdue, and renewals once a PO has ended."""
     state, cfg, today = run.state, run.cfg, run.today
     s = cfg.settings
 
@@ -281,30 +288,30 @@ def daily(run: Run):
         if invoice.portal_status != "entered":
             continue  # chase only what the portal has confirmed
         late = (today - invoice.due).days
-        days = sorted(s.chaser_days)
-        n = sum(late >= d for d in days)
-        sent = [series_number(t) for t in state.tasks if t.kind == "chaser" and t.invoice_id == invoice.id]
-        if n == 0 or any(k >= n for k in sent):
+        step = late if late >= max(s.chaser_days) else max((d for d in s.chaser_days if late >= d), default=None)
+        if step is None:
             continue
-        final = n == len(days)
-        to = parseaddr(customer.owner)[1] if final else customer.billing_contact
-        ctx = context(state, cfg, customer, invoice, po, chaser_number=n, to=to)
-        run.add(f"{invoice.id}:chaser:{n}", "chaser", customer, "slack_final_chaser" if final else "slack_chaser",
-                ctx, invoice=invoice, po=po, email=draft(cfg, "final_chaser" if final else "chaser", ctx, to))
+        to_owner = step >= s.chaser_owner_days
+        to = parseaddr(customer.owner)[1] if to_owner else customer.billing_contact
+        kind = "owner_chaser" if to_owner else "reminder" if step < 0 else "chaser"
+        ctx = context(state, cfg, customer, invoice, po, days_late=step, to=to)
+        run.replace(f"{invoice.id}:chaser:{step}", "chaser", customer, "slack_" + kind, ctx, invoice=invoice, po=po,
+                    email=draft(cfg, kind, ctx, to))
 
     for po in state.pos:
         left = (po.end_date - today).days
         passed = [d for d in s.renewal_days if 0 <= left <= d]
-        if not passed or superseded(state, po):
+        if (left >= 0 and not passed) or superseded(state, po):
             continue
-        d = min(passed)
+        step = left if left < 0 else min(passed)  # daily once the PO has ended
         done = [series_number(t) for t in state.tasks if t.kind == "renewal" and t.po_id == po.id]
-        if any(k <= d for k in done):
+        if any(k <= step for k in done):
             continue
         customer = state.customer(po.customer_id)
+        kind = "renewal_lapsed" if left < 0 else "renewal"
         ctx = context(state, cfg, customer, po=po)
-        run.add(f"{po.id}:renewal:{d}", "renewal", customer, "slack_renewal", ctx, po=po,
-                email=draft(cfg, "renewal", ctx, customer.billing_contact))
+        run.replace(f"{po.id}:renewal:{step}", "renewal", customer, "slack_" + kind, ctx, po=po,
+                    email=draft(cfg, kind, ctx, customer.billing_contact))
 
 
 # ---------- Entry points ----------

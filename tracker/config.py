@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent / "config"
 
 class Settings(BaseModel):
     chaser_days: list[int]
+    chaser_owner_days: int
     renewal_days: list[int]
     confirm_days: int
     confidence_threshold: float
@@ -32,6 +33,7 @@ def load_config(root: Path = ROOT) -> Config:
     raw = tomllib.loads((root / "settings.toml").read_text())
     settings = Settings(
         chaser_days=raw["days"]["chasers"],
+        chaser_owner_days=raw["days"]["chasers_to_owner"],
         renewal_days=raw["days"]["renewals"],
         confirm_days=raw["days"]["confirmation"],
         confidence_threshold=raw["parser"]["confidence_threshold"],

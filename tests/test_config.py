@@ -13,8 +13,9 @@ PARSES = json.loads((FIXTURES / "parses.json").read_text())
 
 def test_settings_values():
     s = load_config().settings
-    assert s.chaser_days == [1, 7, 14]
-    assert s.renewal_days == [60, 30, 7]
+    assert s.chaser_days == [-7, 1]
+    assert s.chaser_owner_days == 14
+    assert s.renewal_days == [60, 30, 14, 7, 3, 1]
     assert s.confirm_days == 3
     assert 0 < s.confidence_threshold < 1
     assert s.openai_model and s.slack_channel.startswith("#") and "@" in s.finance_address
@@ -23,14 +24,14 @@ def test_settings_values():
 
 def test_changing_chaser_days_in_settings_changes_behaviour():
     cfg = load_config()
-    cfg = cfg.model_copy(update={"settings": cfg.settings.model_copy(update={"chaser_days": [2, 9]})})
+    cfg = cfg.model_copy(update={"settings": cfg.settings.model_copy(update={"chaser_days": [2, 9], "chaser_owner_days": 9})})
     run(STORY_START + [
         Advance(14),  # 19 Jan, one day after due: nothing with these settings
         Expect(today=date(2027, 1, 19), open=set()),
         Advance(1),
-        Expect(open={"INV-0001:chaser:1"}),
+        Expect(open={"INV-0001:chaser:2"}, drafts={"INV-0001:chaser:2": "ap@acme.example"}),
         Advance(7),
-        Expect(open={"INV-0001:chaser:1", "INV-0001:chaser:2"}, drafts={"INV-0001:chaser:2": "sam.lee@coloop.example"}),
+        Expect(open={"INV-0001:chaser:9"}, drafts={"INV-0001:chaser:9": "sam.lee@coloop.example"}),
     ], parses=PARSES, config=cfg)
 
 
