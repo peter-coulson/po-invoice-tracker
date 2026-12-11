@@ -4,6 +4,56 @@ Tracks invoices for customers who pay through procurement portals (Coupa, Ariba)
 
 Dummy data only.
 
+## Stack
+
+- Python 3.12, managed with `uv`.
+- pydantic for every record, event and parser output.
+- SQLite (standard library `sqlite3`) for records.
+- OpenAI (`gpt-6-luna`, structured outputs) for the email parser only.
+- The demo: standard library `http.server` and one plain HTML page. No framework.
+- pytest.
+
+## Structure
+
+```
+tracker/            the system
+  core.py           the rules; pure, takes the date as input, returns effects
+  models.py         records, events and effects (pydantic); amounts in pence
+  app.py            Tracker: loads records, runs the core, carries out effects
+  store.py          saves records to SQLite
+  schema.sql        the database tables
+  adapters.py       raw Stripe JSON, .eml and Slack payloads to events; mock Slack and mailer
+  parser.py         OpenAI email parser
+config/             everything that isn't code
+  settings.toml     every number: day counts, confidence threshold, model
+  templates/        every customer email and Slack message, one file each
+  prompts/          the parser's instructions
+demo/               a local web page that plays Stripe, the portals, Slack and the clock
+  server.py         builds raw inputs and sends them through the adapters
+  index.html        the page
+  customers.json    three demo customers
+  emails/           the portal emails it fakes
+tests/, evals/      written first; a checksum test catches any edit
+```
+
+## Records
+
+SQLite, five tables: `customers`, `purchase_orders`, `invoices`, `tasks`, and `events` (append-only: every input and what came of it). [`tracker/schema.sql`](tracker/schema.sql) has every column; it mirrors `tracker/models.py`.
+
+PO remaining is derived: amount minus the invoices matched to it. The service loads all records, runs the core and saves them, which is enough at this scale. The tests and the demo use an in-memory database.
+
+## Running
+
+```sh
+uv sync
+uv run pytest                 # deterministic, fake parser, no network
+uv run pytest --openai        # also the eval, the raw-input timeline and the demo with OpenAI
+uv run python -m evals.run    # parser eval report
+uv run python -m demo.server  # demo at http://localhost:8000
+```
+
+The parser, the eval and the demo need `OPENAI_API_KEY`, in the environment or in `.env`.
+
 ## How it works
 
 Every input becomes one standard event. The core applies the rules to its records and returns effects: Slack posts, Slack updates and approved emails.
@@ -68,41 +118,12 @@ Tests, the demo and the adapters all produce exactly these. The service turns `o
 4. The core takes the date as input and does no I/O.
 5. Every input enters as an event, including the demo's.
 
-## Layout
-
-| Path | What |
-|---|---|
-| `tracker/core.py` | The rules. Pure: `handle(state, event, today, parse, cfg)` and `run_daily(state, today, cfg)` |
-| `tracker/models.py` | Records, events and effects (pydantic). Amounts in pence |
-| `tracker/app.py` | `Tracker`: loads and saves records, runs the core, carries out effects |
-| `tracker/store.py` | SQLite mirror of the models |
-| `tracker/adapters.py` | Raw Stripe JSON, `.eml` and Slack payloads to events; mock Slack and mailer |
-| `tracker/parser.py` | OpenAI parser |
-| `tracker/demo.py`, `tracker/static/` | The demo server and page |
-| `config/settings.toml` | Every number: day counts, confidence threshold, model |
-| `config/templates/` | Every customer email and Slack message, one file each |
-| `config/prompts/parser.txt` | The parser's instructions |
-| `config/customers.json` | Demo customers and their portal addresses |
-| `tests/`, `evals/` | Frozen: written first, never edited after (a checksum test enforces it) |
-
-## Running
-
-```sh
-uv sync
-uv run pytest                 # deterministic, fake parser, no network
-uv run pytest --openai        # also the eval, the raw-input timeline and the demo with OpenAI
-uv run python -m tracker.eval # parser eval report
-uv run python -m tracker.demo # demo at http://localhost:8000
-```
-
-The parser, the eval and the demo need `OPENAI_API_KEY`, in the environment or in `.env`.
-
 ## Tests
 
 - **Timeline.** Three customers over four months, written as a story of events, day advances and checkpoints. It covers PO to payment, chasers to the account owner, a missing PO, a rejection, a missing confirmation, top-up and renewals, and noise.
   - It runs twice: standard event JSON with a fake parser (deterministic), and raw Stripe JSON, `.eml` files and Slack payloads through the real adapters and the OpenAI parser.
 - **Scenarios.** Exception paths in the same format: paid before approval, a skipped week, a dismissed task, expired and used-up POs, another customer's PO, unknown invoices, incomplete PO emails, a replaced PO, a repeated Stripe event.
-- **Structure.** The core imports no I/O and never reads the clock; no day counts or customer-facing text in code; the service only takes events; the demo goes through the adapters.
+- **Structure.** The core imports no I/O and never reads the clock; no day counts in the core or customer-facing text in code; the service only takes events; the demo goes through the adapters.
 - **Config.** Changing a setting or a template changes behaviour.
 - **Demo.** Scripted clicks over HTTP reproduce the start of the Acme story.
 - **Parser eval.** 15 invented portal emails (Coupa and Ariba styles, mixed date and amount formats, forwarded, HTML-only, truncated, garbled, irrelevant), each with expected fields. Pass bar: at least 90% right and zero confident misreads. A misread is any wrong field at or above the confidence threshold.

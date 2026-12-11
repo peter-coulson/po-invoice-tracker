@@ -1,5 +1,6 @@
 """Local demo: serves the page, builds raw Stripe JSON, emails and Slack payloads from the
-page's controls, and sends them through the real adapters into the tracker."""
+page's controls, and sends them through the real adapters into the tracker. Not part of the tracker:
+it stands in for Stripe, the portals, Slack and the clock."""
 
 import argparse
 import json
@@ -13,12 +14,13 @@ from zoneinfo import ZoneInfo
 
 from tracker.adapters import email_to_event, slack_to_event, stripe_to_event
 from tracker.app import Tracker
-from tracker.config import ROOT, load_config
+from tracker.config import load_config
 from tracker.models import Customer
 
 START = date(2027, 1, 4)
 FIRST_PO = 4471
-PAGE = Path(__file__).parent / "static" / "index.html"
+HERE = Path(__file__).parent
+PAGE = HERE / "index.html"
 
 
 class Session:
@@ -27,7 +29,8 @@ class Session:
     def __init__(self, parser, cfg=None):
         self.parser, self.cfg = parser, cfg or load_config()
         self.tz = ZoneInfo(self.cfg.settings.timezone)
-        self.customers = [Customer.model_validate(c) for c in json.loads((ROOT / "customers.json").read_text())]
+        self.customers = [Customer.model_validate(c) for c in json.loads((HERE / "customers.json").read_text())]
+        self.emails = {p.stem: p.read_text().strip() for p in sorted((HERE / "emails").glob("*.txt"))}
         self.lock = threading.Lock()
         self.reset()
 
@@ -60,7 +63,7 @@ class Session:
 
     def portal_email(self, customer, template, sender=None, **ctx):
         ctx |= {"customer": customer.name, "portal": self.cfg.settings.portal_names[customer.portal]}
-        head, _, body = self.cfg.templates[template].format_map(ctx).partition("\n\n")
+        head, _, body = self.emails[template].format_map(ctx).partition("\n\n")
         self.email(sender or self.sends_from[customer.id], head.removeprefix("Subject:").strip(), body)
 
     def stripe(self, type_, obj):
@@ -90,7 +93,7 @@ class Session:
         customer, number = self.customer(customer_id), f"PO-{self.next_po}"
         self.next_po += 1
         end = self.today + timedelta(days=int(end_days))
-        self.portal_email(customer, "demo_po", sender, po_number=number, amount=f"{float(amount):,.2f}",
+        self.portal_email(customer, "po", sender, po_number=number, amount=f"{float(amount):,.2f}",
                           po_end=f"{end.day} {end:%b %Y}")
 
     def do_create_invoice(self, customer_id, amount, due_days, po_number=None):
@@ -107,12 +110,12 @@ class Session:
 
     def do_enter(self, invoice_id, sender=None):
         inv = self.invoice(invoice_id)
-        self.portal_email(self.customer(inv.customer_id), "demo_entered", sender, invoice_number=inv.number,
+        self.portal_email(self.customer(inv.customer_id), "entered", sender, invoice_number=inv.number,
                           po_number=inv.po_id or "", amount=f"{inv.amount / 100:,.2f}")
 
     def do_reject(self, invoice_id, reason="", sender=None):
         inv = self.invoice(invoice_id)
-        self.portal_email(self.customer(inv.customer_id), "demo_rejected", sender, invoice_number=inv.number,
+        self.portal_email(self.customer(inv.customer_id), "rejected", sender, invoice_number=inv.number,
                           po_number=inv.po_id or "", reason=reason.strip() or "Tax code missing")
 
     def do_pay(self, invoice_id):

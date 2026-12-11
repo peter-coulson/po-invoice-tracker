@@ -10,7 +10,7 @@ from tracker.app import Tracker
 
 ROOT = Path(__file__).resolve().parent.parent
 CORE = [ROOT / "tracker" / "core.py", ROOT / "tracker" / "models.py"]
-CODE = sorted((ROOT / "tracker").glob("*.py"))
+CODE = sorted((ROOT / "tracker").glob("*.py")) + sorted((ROOT / "demo").glob("*.py"))
 
 ALLOWED_CORE_IMPORTS = {
     "__future__", "datetime", "typing", "pydantic", "dataclasses", "enum", "re", "string", "math",
@@ -97,7 +97,7 @@ def test_tracker_only_takes_events():
 
 def test_demo_goes_through_adapters():
     """The demo builds raw inputs and uses the adapters. It never calls the core directly."""
-    names = imports(tree(ROOT / "tracker" / "demo.py"))
+    names = imports(tree(ROOT / "demo" / "server.py"))
     assert "tracker.core" not in names
     assert "tracker.adapters" in names
 

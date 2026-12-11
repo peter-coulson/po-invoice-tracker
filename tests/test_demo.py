@@ -11,7 +11,7 @@ from datetime import date, datetime
 
 import pytest
 
-from tracker.demo import make_server
+from demo.server import make_server
 from tracker.models import EmailIn, Parsed
 
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
