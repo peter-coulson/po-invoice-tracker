@@ -6,7 +6,7 @@ renewals = [60, 30, 7]    # before a PO ends
 confirmation = 3          # after the "enter it in the portal" prompt
 
 [parser]
-model = "gpt-5.4-mini"
+model = "gpt-6-luna"
 reasoning_effort = "low"
 confidence_threshold = 0.8
 

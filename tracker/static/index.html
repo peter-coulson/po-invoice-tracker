@@ -129,11 +129,13 @@
   .mail .when { font-size: 12px; color: var(--faint); }
   .mail .subj { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  .custs { margin: 16px 24px; padding: 16px 18px; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+  .custs { overflow-x: auto; margin: 16px 24px; padding: 16px 18px; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
   .custs .note { color: var(--muted); margin-bottom: 14px; }
   table { width: 100%; border-collapse: collapse; }
   th { text-align: left; font-size: 11px; font-weight: 500; color: var(--muted); padding: 6px 8px 6px 0; border-bottom: 1px solid var(--border); }
   td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--subtle); vertical-align: middle; }
+  .custs th, .custs td { white-space: nowrap; padding-right: 16px; }
+  .custs td.mono { font-size: 12px; }
   td .input { height: 28px; font-size: 12px; }
 
   /* Slack */
@@ -469,7 +471,7 @@ function renderInvoices() {
         const [tone, text] = statusOf(i);
         return `<div class="inv ${isNew('i' + i.id)} ${i.paid_at ? 'paid' : ''}" onclick="openInvoice(${q(i.id)})">
           <span class="dot ${tone}"></span>
-          <div class="title"><span class="mono">${esc(i.number)}</span> · <span class="num">${gbp(i.amount)}</span></div>
+          <div class="title"><span class="mono">${esc(i.number)}</span> · <span class="num">${gbp(i.amount)}</span>${i.po_id ? ` <span class="muted">· on <span class="mono">${esc(i.po_id)}</span></span>` : ''}</div>
           <div>${badge(openTasks(t => t.invoice_id === i.id))}</div>
           <div class="status t-${tone}">${esc(text)}</div>
         </div>`;

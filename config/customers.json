@@ -7,7 +7,7 @@
       "no-reply@acme.coupahost.com"
     ],
     "billing_contact": "ap@acme.example",
-    "owner": "Sam Lee <sam.lee@coloop.example>"
+    "owner": "Peter Coulson <peter.coulson@coloop.example>"
   },
   {
     "id": "cus_beta",
@@ -17,7 +17,7 @@
       "ordersender@ansmtp.ariba.com"
     ],
     "billing_contact": "payables@beta.example",
-    "owner": "Priya Shah <priya.shah@coloop.example>"
+    "owner": "Peter Coulson <peter.coulson@coloop.example>"
   },
   {
     "id": "cus_gamma",
@@ -27,6 +27,6 @@
       "no-reply@gamma.coupahost.com"
     ],
     "billing_contact": "ap@gamma.example",
-    "owner": "Tom Reid <tom.reid@coloop.example>"
+    "owner": "Peter Coulson <peter.coulson@coloop.example>"
   }
 ]
